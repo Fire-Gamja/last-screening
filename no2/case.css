@@ -102,3 +102,32 @@ summary{cursor:pointer;color:var(--gold)}
 .cue-sheet td small{color:#474036;font-size:.9em}
 .cue-footer{border-top:1px solid #968775;padding-top:.55em}
 @container(max-width:380px){.cue-sheet th,.cue-sheet td{padding:.36em .3em}.cue-sheet .cue-run th:first-child{width:3.65em}.cue-sheet .cue-run th:nth-child(2){width:4.65em}}
+
+.forensic-file{margin-top:14px;padding:13px;background:#fbf4e7;border:1px solid #ba9e79;border-radius:4px;color:#30261d}
+.forensic-file h4{margin:0 0 8px;font-size:1rem;color:#30261d}
+.forensic-grid{display:grid;grid-template-columns:minmax(115px,1fr) minmax(160px,1fr);gap:10px;align-items:center}
+.forensic-map svg{display:block;width:100%;height:auto;border:1px solid #cbb694;background:#f3e8d3}
+.forensic-facts{display:grid;gap:3px;margin:0}
+.forensic-facts>div{padding:.3em 0;border-bottom:1px solid #d4c2a8}
+.forensic-facts dt{font-size:.8em;font-weight:800;color:#554335}
+.forensic-facts dd{margin:0;font-size:.91em}
+.forensic-file .forensic-note{font-size:.82rem;color:#554335;margin:.55em 0}
+#record-related:empty{display:none}
+#weapon-field{margin:.6em 0}
+#weapon-field select{display:block;width:100%}
+@media(max-width:620px){.forensic-grid{grid-template-columns:1fr}.forensic-map{max-width:280px}}
+
+.form-original{height:100%}
+.form-original .signature{display:flex;align-items:baseline;flex-wrap:wrap;gap:.45em;margin:.8em 0;color:#22374c}
+.signature-label{font-size:.77em;color:#474036}
+.signature-ink{font:italic 1.6em/1.2 cursive,system-ui,sans-serif;transform:rotate(-6deg);letter-spacing:-.08em}
+.signature-dot{font-size:.48em;color:#22374c}
+.form-stamp{margin-top:.5em;border-top:1px solid #9c9280;padding-top:.45em;color:#663a27;font-size:.83em;font-weight:750}
+.evidence-original .evidence-note{margin:.6em 0;padding:.55em .7em;background:#eee2cd;color:#30261d;border-left:3px solid #887359}
+.evidence-camera{margin:0;background:#161b19;border:1px solid #535e57;border-radius:4px;color:#eff4f0;overflow:hidden}
+.evidence-camera-label{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;background:#26312d;color:#eff4f0;font-size:.8em;font-weight:750}
+.evidence-camera .video{display:block;margin:0;width:100%;border:0;border-radius:0}
+.evidence-camera .filmticks{padding:8px 9px 0}
+.evidence-camera .evidence-camera-time{margin:0;padding:6px 9px 10px;color:#d9e2dc;font-size:.83em}
+#report-evidence{display:grid;gap:.4em}
+@media(max-width:520px){#record-media .paper-grid{grid-template-columns:1fr}}

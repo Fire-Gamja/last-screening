@@ -1,7 +1,7 @@
-import {episode,cast,evidence,objective,motive,culprit,leadsFor,stageCueSheet} from './case-data.mjs?v=2';
+import {episode,cast,evidence,objective,motive,culprit,leadsFor,stageCueSheet,sceneObjects,optionalForensics} from './case-data.mjs?v=3';
 const $=id=>document.getElementById(id);
 const key='last-screening-no02-preview-1';
-const blank=()=>({version:1,began:false,found:[],history:{},notes:{},quotes:{},draft:{suspect:'',reason:''},ending:null});
+const blank=()=>({version:1,began:false,found:[],history:{},notes:{},quotes:{},draft:{suspect:'',reason:'',weapon:''},ending:null});
 let S=blank();try{const raw=JSON.parse(localStorage.getItem(key));if(raw?.version===1&&Array.isArray(raw.found))S={...S,...raw,found:raw.found.filter(k=>Object.hasOwn(evidence,k))}}catch{}
 let slide=0,active='',record='',recordParent='',cameraIndex=0,generation=0,loading=false;
 const freshTimeline=[
@@ -12,7 +12,7 @@ const freshTimeline=[
 const clipFrames=[
  ['22:08','한재욱이 혼자 문을 통과한다.'],
  ['22:09','이세경이 정문으로 들어간다.'],
- ['22:10','같은 시간 전후로 다른 출입은 없다.'],
+ ['22:10','복도 화면 · 문 닫힘'],
  ['22:11','이세경이 혼자 정문으로 나온다.'],
  ['22:12','윤다인과 서문호가 뒤이어 들어간다.']
 ];
@@ -39,6 +39,7 @@ function open(id){
  if(!inFolder.has(id)){const d=$(id);if(!d.open)d.showModal();return d}
  clearTimeout(folderTimer);dossier.classList.remove('closing');folderPage=id;renderCover();
  for(const t of folderTabs){const yes=t.dataset.folderTab===id;t.setAttribute('aria-selected',String(yes));t.tabIndex=yes?0:-1;$(t.getAttribute('aria-controls')).hidden=!yes;}
+ if(id==='victim')syncVictimFile();
  if(!dossier.open)dossier.showModal();
  $('dossier-open').setAttribute('aria-expanded','true');$('dossier-page').scrollTop=0;folderTabs.find(t=>t.dataset.folderTab===id)?.focus();
  return dossier;
@@ -221,9 +222,29 @@ function interview(id){
 }
 function updateCounter(){$('count').textContent=String(S.found.length)}
 function docForm(label,when){
- const card=E('article',undefined,'paper'), signature=E('p',undefined,'signature');
- signature.append(E('span','한재욱','ink'),E('span','●','inkspot'));card.append(E('div',label,'label'),E('h3','상영회 면담 확인서'),E('p','일련번호 · SR–17 / 면담 상대 · 제작실'),E('p','면담 시각 · 미기입'),signature,E('ins',when));
- signature.setAttribute('aria-label','한재욱 서명. 끝 획 옆에 작은 잉크 얼룩');return card;
+ const card=E('article',undefined,'cue-sheet evidence-original form-original'),signature=E('div',undefined,'signature');
+ const top=E('div',undefined,'cue-doc-ids');top.append(E('span','특별 상영회 · 제작실'),E('span',label,'cue-stamp'));
+ card.append(top,E('h3','상영회 면담 확인서'),
+  cueTable('확인서 기입란',['기재 항목','내용'],[['일련번호','SR–17'],['면담 상대','제작실'],['면담 시각',''],['확인자','한재욱']],'cue-crew'));
+ signature.append(E('span','확인자 서명','signature-label'),E('span','한재욱','signature-ink'),E('span','●','signature-dot'));
+ signature.setAttribute('aria-label','확인자 서명: 한재욱. 마지막 획 옆 잉크 점.');
+ card.append(signature,E('div',when,'form-stamp'));return card;
+}
+function simpleRecord(id){
+ const specs={
+  projection:{code:'PJ–02',kind:'영사실 장비 운용',caption:'점검 이력',heads:['시각','점검 항목','기록'],rows:[['22:00','상영 화면 테스트','시작'],['22:06','상영 화면 테스트','종료'],['시계 설정','영사실 / 대기실 복도','공통 기준 시각']],footer:'담당 · 박준영'},
+  seating:{code:'FOH–02',kind:'객석 운영 · 근무 편성',caption:'근무 배치',heads:['시각','배치 / 업무','담당'],rows:[['21:48–21:54','객석 안내 연습','객석 안내팀'],['22:07','대기실 근무조 배치','윤다인']],footer:'안내팀 보관본'},
+  rescue:{code:'INC–22',kind:'현장 신고·감식 접수',caption:'신고 및 공지 기록',heads:['기록 항목','시각','기입 내용'],rows:[['최초 발견','22:12','대기실 · 서문호, 윤다인'],['현장 감식','사후 기록','타인에 의한 사망으로 판단'],['제작진 전체 공지','22:30','전체 공지']],footer:'현장 기록 사본'},
+  alive:{code:'INT–YD',kind:'추가 심문 · 진술조서',caption:'진술 항목',heads:['질문','윤다인 진술'],rows:[['어떤 시각이었나요?','22시 8분쯤이었어요. 대기실 안에 아무도 없는 걸 먼저 확인했어요.'],['누구를 봤나요?','복도에서 한재욱 씨와 직접 얘기했어요. 그분이 혼자 대기실에 들어가는 것까지 봤습니다.']],footer:'진술인 · 윤다인'},
+  oldReport:{code:'ARC–15',kind:'15년 전 · 제작사 제출본',caption:'현장 책임자 정정 내역',heads:['항목','기재'],rows:[['문서 구분','반장 신원표 정정 · 최종본'],['사고 당일 현장 책임자','강성호'],['최종본 제출','제작 책임자 이세경']],footer:'기록보존실 · 제출본'},
+  oldRoster:{code:'ORG–15',kind:'15년 전 · 현장 보관 원본',caption:'촬영 현장 배치 원본 발췌',heads:['이름','사고 당일 배치'],rows:[['강성호','미배치']],note:'한재욱 메모: “상영이 끝나면 처음 쓴 서류를 공개하겠습니다.”',footer:'현장 원본 사본'}
+ };
+ const s=specs[id];if(!s)return null;
+ const card=E('article',undefined,'cue-sheet evidence-original '+id),meta=E('div',undefined,'cue-doc-ids');
+ meta.append(E('span',s.kind),E('span',s.code,'cue-stamp'));
+ card.append(meta,E('h3',evidence[id].title),cueTable(s.caption,s.heads,s.rows,'cue-crew'));
+ if(s.note)card.append(E('blockquote',s.note,'evidence-note'));
+ card.append(E('footer',s.footer,'cue-footer'));return card;
 }
 function cueTable(label,headers,rows,cls){
  const table=E('table',undefined,cls),cap=E('caption',label),thead=E('thead'),head=E('tr'),body=E('tbody');
@@ -248,26 +269,55 @@ function renderCueSheet(){
   cueTable('사전 인력 배정',['직책','성명','담당 업무'],data.assignments,'cue-crew'),footer);
  return doc;
 }
+function syncVictimFile(){
+ const narrow=has('alive');
+ $('death-window').textContent=narrow?'22:08 직후 ~ 22:12 이전':'아직 특정할 수 없음';
+ $('death-window-basis').textContent=narrow?'22:08 마지막 생존 확인 · 22:12 최초 발견. 정확한 시각은 확인되지 않았어요.':'마지막으로 살아 있었던 시각을 확인하면 범위를 좁힐 수 있어요.';
+ const controls=$('victim-forensics');controls.replaceChildren(B('외표 관찰 기록 보기',()=>showRecord('injury','victim')));
+ if(has('rescue'))controls.append(B('대기실 현장 물품 목록',()=>showRecord('objects','victim')));
+ if(evidence.trace.needs.every(has))controls.append(B('감식 대조표 확인',()=>showRecord('trace','victim')));
+}
+function renderRecordRelated(id){
+ const t=$('record-related');t.replaceChildren();
+ const ready=k=>evidence[k].needs.every(has);
+ const go=k=>()=>showRecord(k,recordParent);
+ if(id==='rescue'&&ready('objects'))t.append(B('현장 물품 목록 열기',go('objects')));
+ if(id==='injury'&&ready('objects'))t.append(B('대기실 현장 물품 목록',go('objects')));
+ if((id==='objects'||id==='injury')&&ready('trace'))t.append(B('감식 대조표 열기',go('trace')));
+}
+function forensicPaper(id){
+ const doc=E('article',undefined,'cue-sheet forensic-paper');
+ doc.append(E('div','특별 상영회 · 대기실 감식 기록','cue-event'),E('h3',evidence[id].title));
+ if(id==='injury'){
+  doc.append(cueTable('외표 관찰',['항목','관찰'],[['상처 위치','오른쪽 귀 뒤 두피'],['상처 형태','작은 열상 1곳'],['출혈 위치','해당 상처 주변']],'cue-crew'));
+ }else if(id==='objects'){
+  doc.append(cueTable('현장 채증 목록',['번호','물품','발견 위치'],sceneObjects.map(x=>[x.code,x.name,x.location]),'cue-crew'));
+ }else{
+  doc.append(cueTable('미세 잔류물 비교',['시료','회색 합금 입자','녹색 펠트 섬유'],[['상처 주변','검출','검출'],['A-01','검출','검출'],['A-02','검출','미검출'],['A-03','미검출','미검출']],'cue-crew'));
+ }
+ return doc;
+}
 function renderMedia(id){
  const target=$('record-media');target.replaceChildren();
  if(id==='cues'){target.append(renderCueSheet());return}
- if(id==='received'){target.append(docForm('접수된 원본','당일 접수 · 22:24'));return}
+ if(optionalForensics.includes(id)){target.append(forensicPaper(id));return}
+ if(id==='received'){target.append(docForm('접수된 원본','접수 도장 · 당일 22:24 · 제출 이세경 / 접수 최지은'));return}
  if(id==='priorForm'){
-  const div=E('div',undefined,'paper-grid');div.append(docForm('전날 스캔 사본','전날 저장 · 17:40'),docForm('접수대에서 받은 문서','당일 접수 · 22:24'));target.append(div,E('p','두 사진에서 일련번호와 서명의 끝 획 옆 잉크 얼룩을 비교하세요.','muted'));return;
+  const div=E('div',undefined,'paper-grid');div.append(docForm('전날 스캔 사본','전날 저장 · 17:40'),docForm('접수대에서 받은 문서','당일 접수 · 22:24'));target.append(div);return;
  }
  if(id==='front'||id==='wing'){
-  const video=E('video',undefined,'video');video.src=id==='wing'?'wing.mp4':'front.mp4';video.poster=id==='wing'?'wing.svg':'front.svg';video.controls=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-label',id==='wing'?'무대 쪽 출입구 연속 영상: 22:08부터 22:12까지 출입 없음':'정문 연속 영상: 22:08에서 22:12까지의 출입');target.append(video,E('p','게임 기록 영상 · 무음 · 현장 시각을 압축 재생합니다.','muted'));
-  if(id==='front')target.append(makeTicks(video,17/15),E('p','아래 시각을 선택해 해당 장면을 찾을 수 있어요.','muted'));
-  else target.append(E('p','편집 전 원본 요약 · 22:08 / 22:09 / 22:10 / 22:11 / 22:12. 무대 문은 계속 화면 안에 있고 아무도 통과하지 않습니다.','notice'));
-  return;
+  const screen=E('figure',undefined,'evidence-camera'),label=E('figcaption',undefined,'evidence-camera-label');
+  label.append(E('span',id==='wing'?'CAM B · 무대 쪽 출입구':'CAM A · 대기실 정문'),E('span','기록 재생 · 무음'));
+  const video=E('video',undefined,'video');video.src=id==='wing'?'wing.mp4':'front.mp4';video.poster=id==='wing'?'wing.svg':'front.svg';video.controls=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-label',id==='wing'?'무대 쪽 출입구 기록 영상':'대기실 정문 기록 영상');
+  const frames=id==='wing'?clipFrames.map(([time])=>[time,'무대 쪽 출입구']):clipFrames;
+  screen.append(label,video,makeTicks(video,17/15,frames),E('p','22:08–22:12 · 시각을 선택하면 해당 기록으로 이동합니다.','evidence-camera-time'));
+  target.append(screen);return;
  }
- if(['projection','seating','rescue','alive','oldReport','oldRoster'].includes(id)){
-  const card=E('article',undefined,'paper');card.append(E('div',id==='oldReport'||id==='oldRoster'?'기록 보존본 · 15년 전':'특별 상영회 · 극장 기록','label'),E('h3',evidence[id].title),E('p',evidence[id].body));target.append(card);
- }
+ const doc=simpleRecord(id);if(doc)target.append(doc);
 }
-function makeTicks(video,step){
+function makeTicks(video,step,frames=clipFrames){
  const row=E('div',undefined,'filmticks');
- clipFrames.forEach(([time,caption],i)=>row.append(B(time,()=>{if(Number.isFinite(video.duration))video.currentTime=Math.min(video.duration-.1,i*step);row.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j))); const notice=row.nextElementSibling;if(notice)notice.textContent=time+' · '+caption;})));
+ frames.forEach(([time,caption],i)=>row.append(B(time,()=>{if(Number.isFinite(video.duration))video.currentTime=Math.min(video.duration-.1,i*step);row.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j))); const notice=row.nextElementSibling;if(notice)notice.textContent=time+' · '+caption;})));
  return row;
 }
 function showRecord(id,parent=''){
@@ -276,9 +326,9 @@ function showRecord(id,parent=''){
  if(parent)close(parent);
  record=id;recordParent=parent;
  $('record-title').textContent=evidence[id].title;
- $('record-text').hidden=id==='cues';$('record-text').textContent=id==='cues'?'':evidence[id].body;
+ $('record-text').hidden=true;$('record-text').textContent='';
  $('record-state').textContent=has(id)?'이미 보관된 증거입니다.':'';
- $('archive').disabled=has(id);renderMedia(id);open('record');
+ $('archive').disabled=has(id);renderMedia(id);renderRecordRelated(id);open('record');
 }
 function renderCamera(){
  const t=$('camera-content');t.replaceChildren();
@@ -305,7 +355,7 @@ function bodyList(container,read=false){
  const t=$(container);t.replaceChildren();
  if(!S.found.length){t.append(E('p','아직 저장한 증거가 없어요.','muted'));return}
  for(const id of S.found){
-   if(read){const d=E('details');d.append(E('summary',evidence[id].title),id==='cues'?renderCueSheet():E('p',evidence[id].body));t.append(d)}
+   if(read){t.append(B(evidence[id].title,()=>showRecord(id,'report')))}
    else t.append(B(evidence[id].title,()=>showRecord(id,'dossier')));
  }
  if(!read)t.classList.add('evidence-list');
@@ -316,9 +366,12 @@ function presentMenu(){
  $('present-list').classList.add('evidence-list');open('present-dialog');
 }
 function draft(){
- S.draft={suspect:$('suspect-select').value,reason:$('reason').value};save();
+ S.draft={suspect:$('suspect-select').value,reason:$('reason').value,weapon:has('objects')?$('weapon-select').value:''};save();
 }
 function showReport(){
+ const weapons=$('weapon-select');weapons.replaceChildren(E('option','선택하지 않음'));weapons.firstChild.value='';
+ for(const x of sceneObjects){const o=E('option',x.code+' · '+x.name);o.value=x.id;weapons.append(o)}
+ $('weapon-field').hidden=!has('objects');weapons.value=S.draft.weapon||'';
  $('suspect-select').value=S.draft.suspect;$('reason').value=S.draft.reason;bodyList('report-evidence',true);
  const notes=$('report-notes');notes.replaceChildren();
  for(const id of Object.keys(cast)){
@@ -346,9 +399,9 @@ export function reasonCoverage(raw){
  return {hasPaper,hasDoor,hasMotive};
 }
 function verdict(){
- draft();const {suspect,reason}=S.draft;const feedback=$('report-feedback');
+ draft();const {suspect,reason,weapon}=S.draft;const feedback=$('report-feedback');
  if(!Object.hasOwn(cast,suspect)||!reason.trim()){feedback.textContent='용의자를 고르고 추리 이유를 적어 주세요.';return;}
- const correct=suspect===culprit;S.ending={type:correct?'resolved':'false-arrest',id:suspect,reason,complete:correct&&motive.every(has),stage:'final'};
+ const correct=suspect===culprit;S.ending={type:correct?'resolved':'false-arrest',id:suspect,reason,weapon,complete:correct&&motive.every(has),stage:'final'};
  save();playVerdictFilm(suspect,correct);
 }
 function scene(kind,id,title,body){
@@ -357,6 +410,9 @@ function scene(kind,id,title,body){
  cap.append(E('h3',title),E('p',body));view.append(cap);return view;
 }
 const feedbackClues={
+ injury:'피해자 정보에서 외표 관찰 기록을 열어보세요.',
+ objects:'현장 신고 및 감식 기록을 저장한 뒤 관련 현장 물품 목록을 확인하세요.',
+ trace:'외표 관찰 기록과 현장 물품 목록을 모두 저장한 뒤 감식 대조표를 확인하세요.',
  alive:'객석 안내 근무표와 무대 큐시트를 확보하고, 안내원 윤다인에게 마지막 목격을 다시 물어보세요.',
  rescue:'무대감독 서문호에게 최초 발견과 신고 기록을 물어보세요.',
  received:'접수 담당 최지은에게 서류를 누가 언제 가져왔는지 물어보세요.',
@@ -373,7 +429,8 @@ function appendReview(t,end){
  list.append(E('li',hasDoor?'두 출입구 기록을 함께 본 부분은 사건의 핵심에 닿았어요.':'두 출입구의 영상을 같은 시각대로 맞춰 보면 출입 가능성을 더 확인할 수 있어요.'));
  if(end.type==='resolved')list.append(E('li',hasMotive?'15년 전 기록과 사건의 숨은 동기를 연결했어요.':'옛 기록에 나온 현장 책임자와 실제 근무 명단을 맞춰 보면 동기도 확인할 수 있어요.'));
  read.append(list);
- const missing=[...objective,...motive].filter(id=>!has(id));
+ if(end.weapon)read.append(E('p',!has('trace')?'선택한 물품은 감식 대조표에서 상처 주변의 두 잔류물과 비교해 보세요.':end.weapon==='a01'?'선택한 물품과 상처 주변에서 같은 두 잔류물이 검출됐어요.':'선택한 물품은 상처 주변에서 확인된 두 잔류물과 모두 일치하지 않아요.','notice'));
+ const missing=[...objective,...motive,...optionalForensics].filter(id=>!has(id));
  if(missing.length){
   const d=E('details'),tips=E('ul');d.append(E('summary','놓친 자료와 찾는 곳 · '+missing.length+'개'));
   for(const id of missing){const li=E('li');li.append(E('strong',evidence[id].title),E('p',feedbackClues[id]));tips.append(li)}
@@ -431,13 +488,13 @@ for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>{
  default:open(id);
  }
 };
-$('archive').onclick=()=>{if(!record||has(record)||!evidence[record].needs.every(has))return;S.found.push(record);save();updateCounter();$('record-state').textContent='증거에 저장했어요.';$('archive').disabled=true;prepQuestions()};
-$('record').addEventListener('close',()=>{const target=recordParent;recordParent='';$('record-media').querySelector('video')?.pause();if(target==='dossier'){bodyList('dossier-content');open('dossier')}if(target==='camera'){renderCamera();open('camera')}});
+$('archive').onclick=()=>{if(!record||has(record)||!evidence[record].needs.every(has))return;S.found.push(record);save();updateCounter();$('record-state').textContent='증거에 저장했어요.';$('archive').disabled=true;renderRecordRelated(record);syncVictimFile();prepQuestions()};
+$('record').addEventListener('close',()=>{const target=recordParent;recordParent='';$('record-media').querySelector('video')?.pause();if(target==='dossier'){bodyList('dossier-content');open('dossier')}if(target==='camera'){renderCamera();open('camera')}if(target==='victim')open('victim');if(target==='report')open('report')});
 $('who').onchange=fillNotes;$('note').oninput=()=>{S.notes[$('who').value]=$('note').value.slice(0,1500);save()};
 $('replay').onclick=showIntro;$('intro-toggle').onclick=()=>{introPaused=!introPaused;$('intro-toggle').textContent=introPaused?'재생':'일시정지';queueIntro()};$('skip').onclick=start;
 $('seats').onclick=()=>{foyer();$('lobby-heading').focus({preventScroll:true})};
 $('ask').onsubmit=e=>{e.preventDefault();const q=$('question');if(!q.value.trim())return;ask(q.value);q.value=''};
-$('verdict').onsubmit=e=>{e.preventDefault();verdict()};$('suspect-select').onchange=draft;$('reason').oninput=draft;
+$('verdict').onsubmit=e=>{e.preventDefault();verdict()};$('suspect-select').onchange=draft;$('reason').oninput=draft;$('weapon-select').onchange=draft;
 $('reset').onclick=()=>{if(confirm('NO.02의 증거와 수사 노드를 지우고 처음부터 시작할까요?'))reset()};
 if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){
  $('fullscreen').hidden=false;$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{}};

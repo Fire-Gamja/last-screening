@@ -13,6 +13,9 @@ export const cast={
  kang:{name:'강태식',job:'촬영기사',age:51,first:'무대 쪽에서 리허설을 찍고 있었어요. 오늘 카메라에는 무대뿐 아니라 통로도 들어갑니다.',public:'상영회 기록 촬영을 담당했고 15년 전 현장에도 있었다.',role:'오늘 22:06–22:13 무대 통로 연속 촬영. 15년 전 사본을 별도 보관한 사실은 과거 보고서를 제시받은 뒤 밝힌다.'}
 };
 export const evidence={
+  injury:{title:'한재욱 외표 관찰 기록',source:'casefile',needs:[],body:'오른쪽 귀 뒤 두피에 작은 열상이 한 곳 보인다. 출혈은 그 부위에 국한되어 있다. 물품은 특정하지 않았다.'},
+  objects:{title:'대기실 현장 물품 목록',source:'casefile',needs:['rescue'],body:'A-01 금속 문진, A-02 금속 펜꽂이, A-03 휴대용 녹음기.'},
+  trace:{title:'현장 물품 · 감식 대조표',source:'casefile',needs:['injury','objects'],body:'오른쪽 귀 뒤 상처 주변에서 확인한 미세 잔류물은 회색 합금 입자와 녹색 펠트 섬유다. A-01에서 두 가지, A-02에서 합금만, A-03에서는 둘 다 확인되지 않았다.'},
   cues:{title:'무대 진행 큐시트',source:'seo',needs:[],body:'특별 상영회 진행본 · 무대 동선 리허설 · 22:04–22:10'},
   projection:{title:'영사실 점검표',source:'park',needs:[],body:'22:00–22:06 화면 테스트. 영사실과 대기실 복도 기록의 시각은 같은 기준에 맞춰져 있다.'},
   seating:{title:'객석 안내 근무표',source:'yoon',needs:[],body:'21:48–21:54 객석 안내 연습. 대기실 근무조는 22:07 배치.'},
@@ -36,6 +39,12 @@ export const stageCueSheet={
  ],
  assignments:[['무대감독','서문호','큐 콜 · 출연진 동선 진행'],['제작실장','이세경','제작 진행 확인']]
 };
+export const sceneObjects=[
+ {id:'a01',code:'A-01',name:'금속 문진',location:'대기실 서류 선반'},
+ {id:'a02',code:'A-02',name:'금속 펜꽂이',location:'대기실 책상'},
+ {id:'a03',code:'A-03',name:'휴대용 녹음기',location:'대기실 테이블'}
+];
+export const optionalForensics=['injury','objects','trace'];
 export const objective=['alive','rescue','received','priorForm','front','wing'];
 export const motive=['oldReport','oldRoster'];
 export const culprit='lee';
