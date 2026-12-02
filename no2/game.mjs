@@ -126,24 +126,35 @@ function nextPrompt(id){
  return '';
 }
 function sourceLink(id){const item=evidence[id];return B(item.title,()=>showRecord(id),'evidence-link')}
-function matchedLeads(id,q){
- if(!analyzeQuestion(q).proof)return [];
- const lead=leadsFor(id,S.found),compact=q.replace(/\s+/g,''),wanted=[];
+function evidenceResponse(id,q,presented,found=S.found){
+ const compact=q.normalize('NFKC').replace(/\s+/g,''),wanted=[];
+ const action=analyzeQuestion(q).proof||/(?:촬영|영상|증거).{0,4}(?:물|본|분)?(?:이|가)?(?:혹시)?있(?:나|어|습|을)|(?:영상|촬영분|기록|자료).{0,8}(?:보여|볼수|재생해|틀어)/.test(compact);
+ if(presented||!action||/(?:제시해|제출해|보여|확인해)(?:주신|준|줬|주셨|보니|봤)|통해알아냈/.test(compact))return {links:[],unavailable:''};
+ const owned=Object.keys(evidence).filter(k=>evidence[k].source===id);
  if(/(?:전날|어제|사전).{0,8}(?:서명|스캔|확인서)|스캔본/.test(compact))wanted.push('priorForm');
  if(/접수.{0,8}(?:기록|로그|확인서)|22[:시]24/.test(compact))wanted.push('received');
  if(/(?:신고|감식|발견).{0,6}(?:기록|시간|자료)|22[:시]12/.test(compact))wanted.push('rescue');
  if(/(?:목격|생존).{0,8}(?:기록|자료)|마지막으로본.{0,8}(?:기록|자료)|22[:시]08/.test(compact))wanted.push('alive');
- if(/무대.{0,8}원본|편집전|무대.{0,10}영상/.test(compact))wanted.push('wing');
+ if(/무대.{0,8}원본|편집전|무대.{0,10}영상/.test(compact)||id==='kang'&&/영상|촬영|녹화|원본/.test(compact)&&!/15년|과거|명단/.test(compact))wanted.push('wing');
  if(/15년.{0,8}(?:명단|원본)|현장.{0,4}명단/.test(compact))wanted.push('oldRoster');
  if(/제작사.{0,8}보고서|사고.{0,5}보고서|15년.{0,8}보고서/.test(compact))wanted.push('oldReport');
  if(/큐시트|동선.{0,6}일정/.test(compact))wanted.push('cues');
  if(/영사.{0,8}점검|화면.{0,5}테스트기록/.test(compact))wanted.push('projection');
  if(/객석.{0,6}근무표|안내.{0,6}근무표/.test(compact))wanted.push('seating');
- if(wanted.length)return [...new Set(wanted)].filter(k=>lead.includes(k)).slice(0,2);
  const generic=/알리바이|증거|물증|뒷받침|증명|입증|근거|확인할방법/.test(compact);
- if(generic)return lead.slice(0,1);
  const map={seo:{past:['oldReport'],call:['rescue'],victim:['rescue'],time:['cues']},park:{time:['projection'],footage:['projection']},yoon:{time:['seating'],call:['alive'],victim:['alive']},choi:{form:['received','priorForm'],time:['received']},kang:{footage:['wing'],past:['oldRoster'],time:['wing']}};
- const route=map[id]?.[questionKind(q)]||[];return route.filter(k=>lead.includes(k)).slice(0,1);
+ const route=map[id]?.[questionKind(q)]||[];
+ const desired=wanted.length?[...new Set(wanted)]:generic?[...new Set([...route,...owned])]:route;
+ const ready=k=>evidence[k].needs.every(x=>found.includes(x));
+ const relevant=desired.filter(k=>owned.includes(k));
+ const links=(generic&&!wanted.length?relevant.slice().sort((a,b)=>Number(found.includes(a))-Number(found.includes(b))):relevant).filter(ready).slice(0,wanted.length?2:1);
+ if(links.length)return {links,unavailable:''};
+ const locked=relevant.find(k=>!ready(k));
+ if(locked){
+  const conditions=evidence[locked].needs.filter(k=>!found.includes(k)).map(k=>'‘'+evidence[k].title+'’');
+  return {links:[],unavailable:'지금은 그 자료를 바로 보여 드리기 어려워요. 먼저 '+conditions.join(', ')+' 자료를 확보해 주세요.'};
+ }
+ return {links:[],unavailable:'그 자료는 제가 보여 드릴 수 있는 기록에 없어요.'};
 }
 function evidenceTray(ids){
  const tray=E('section',undefined,'evidence-tray');tray.setAttribute('aria-label','증거 확인하기');
@@ -162,7 +173,7 @@ function logRender(){
    const a=(S.quotes[active]||=[]);if(!a.includes(turn.answer)){a.push(turn.answer);save()} ev.currentTarget.textContent='기록됨';
   });
   x.append(bubble('나',line),bubble(actor.name,turn.answer,[quote]));
-  if(analyzeQuestion(turn.q).proof){const visible=turn.links.filter(id=>Object.hasOwn(evidence,id));if(visible.length)x.append(evidenceTray(visible));}
+  if(!turn.presented&&(turn.checked||analyzeQuestion(turn.q).proof)&&Array.isArray(turn.links)){const visible=turn.links.filter(id=>Object.hasOwn(evidence,id));if(visible.length)x.append(evidenceTray(visible));}
  }
  x.scrollTop=x.scrollHeight;
 }
@@ -170,13 +181,13 @@ function prepQuestions(){if(!active)return;const pq=nextPrompt(active);const lis
 async function ask(raw,presented){
  const q=raw.trim().slice(0,180),id=active;if(!q||!id||loading||S.ending)return;
  const epoch=generation;
- const h=(S.history[id]||=[]), fallback=localAnswer(id,q,presented), links=matchedLeads(id,q,presented);
+ const h=(S.history[id]||=[]), fallback=localAnswer(id,q,presented), delivery=evidenceResponse(id,q,presented),links=delivery.links;
  // The evidence gate and authored record links are never controlled by the conversational layer.
- let answer=fallback;
+ let answer=delivery.unavailable||fallback;
  loading=true;toggleComposer(false);
  const temp=bubble('나',q);$('log').append(temp);$('log').scrollTop=$('log').scrollHeight;
  try{
-   if(navigator.onLine!==false){
+   if(!delivery.unavailable&&navigator.onLine!==false){
     const body={suspect:id,question:q,seen:S.found.slice(),history:h.slice(-4).map(({q,answer})=>({q,answer}))};if(presented)body.presented=presented;
     const r=await fetch(preview,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(4800)});
     if(r.ok){
@@ -186,8 +197,10 @@ async function ask(raw,presented){
     }
    }
  }catch{}
+ if(!links.length&&!presented&&/(?:보여|꺼내|드리|내밀|건네).{0,8}(?:드리겠|드릴게|겠습니다|볼게|줄게|드릴\s*수\s*있)|영상을\s*내볼게/.test(answer))answer='지금 이 자리에서 바로 보여 드릴 자료는 없어요.';
+ if(links.length&&/보여.{0,12}(?:수 없|어렵)|자료.{0,12}(?:없습니다|없어요)/.test(answer))answer='확인할 자료를 여기 두겠습니다.';
  if(epoch!==generation)return;
- h.push({q,answer,links,presented:presented||''});if(h.length>36)h.shift();save();
+ h.push({q,answer,links,checked:true,presented:presented||''});if(h.length>36)h.shift();save();
  loading=false;toggleComposer(true);if(id===active){logRender();prepQuestions();showInterviewReaction(id,links.length||presented?'records':'idle')}
 }
 function toggleComposer(enabled){$('ask').querySelector('button').disabled=!enabled;$('interview-state').textContent=enabled?'':'진술 확인 중…'}
