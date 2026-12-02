@@ -107,8 +107,18 @@ function interview(id){
  $('question').value='';drawChat();$('interview-heading').focus({preventScroll:true});
 }
 const UNKNOWN_ANSWER='지금 드릴 수 있는 말은 정전 전후에 보고 들은 것뿐이에요. 어떤 시각이나 자료를 말하는 건가요?';
+const GREETINGS={min:'안녕하세요. 전시 기획을 맡은 민서연입니다. 무슨 일로 오셨어요?',han:'안녕하세요. 음향 담당 한도윤입니다. 말씀하세요.',ji:'안녕하세요. 전시 사진을 찍은 지해원이에요. 뭐부터 얘기할까요?',bak:'안녕하세요. 야간 경비 백기석입니다. 무슨 일이세요?',oh:'안녕하세요. 오혜림이에요. 어떤 게 궁금하세요?',jeong:'아, 안녕하세요. 작품 등록 담당 정유찬입니다. 말씀하세요.'};
+const THANKS={min:'네, 알겠어요.',han:'네. 더 확인할 게 있으면 말씀하세요.',ji:'네, 괜찮아요.',bak:'별말씀을요.',oh:'네. 더 궁금한 게 있으면 물어보세요.',jeong:'아, 네. 말씀만 하세요.'};
+function everydayReply(id,q){
+ const normalized=q.normalize('NFKC').trim().replace(/[\p{P}\p{S}\s]/gu,'').toLowerCase();
+ const name=people[id].name;
+ const plain=normalized.replace(new RegExp('^(?:'+name+'(?:님|씨)?|선생님)'),'');
+ if(/^(?:안녕(?:하세요|하십니까|하세용|하셔요)?|반갑(?:습니다|네요)|처음뵙겠습니다|실례합니다|저기요|hello|hi|hey)$/.test(plain))return GREETINGS[id];
+ if(/^(?:감사합니다|감사해요|고맙습니다|고마워요|고마워|알겠습니다|알겠어요|네|예|넵|오케이|thanks|thankyou)$/.test(plain))return THANKS[id];
+ return '';
+}
 function respond(id,q,seen){
- const p=people[id];
+ const p=people[id],casual=everydayReply(id,q);if(casual)return [casual,[]];
  if(id==='min'&&seen.includes('mic')&&seen.includes('lobby')&&/증거|진술|거짓|모순|녹취/.test(q))return ['제가 그 사람을 만난 건 맞아요. 로비 방송이 들리면 제가 거기 있었다고 믿을 줄 알았어요.',[]];
  if(/cctv|카메라|영상|화면|캠/i.test(q))return [p.cam,['camera']];
  if(/감정서|서류|계약|원본|사본|동기|번호/.test(q))return [p.docs,id==='ji'?['docs']:id==='han'?['schedule']:id==='bak'?['gate']:id==='jeong'?['audit']:[]];
