@@ -13,7 +13,7 @@ export const cast={
  kang:{name:'강태식',job:'촬영기사',age:51,first:'무대 쪽에서 리허설을 찍고 있었어요. 오늘 카메라에는 무대뿐 아니라 통로도 들어갑니다.',public:'상영회 기록 촬영을 담당했고 15년 전 현장에도 있었다.',role:'오늘 22:06–22:13 무대 통로 연속 촬영. 15년 전 사본을 별도 보관한 사실은 과거 보고서를 제시받은 뒤 밝힌다.'}
 };
 export const evidence={
-  cues:{title:'무대 진행 큐시트',source:'seo',needs:[],body:'22:04–22:10 무대 동선 리허설. 이세경의 이름은 배정 명단에만 있고 실제 참석은 기록하지 않았다.'},
+  cues:{title:'무대 진행 큐시트',source:'seo',needs:[],body:'특별 상영회 진행본 · 무대 동선 리허설 · 22:04–22:10'},
   projection:{title:'영사실 점검표',source:'park',needs:[],body:'22:00–22:06 화면 테스트. 영사실과 대기실 복도 기록의 시각은 같은 기준에 맞춰져 있다.'},
   seating:{title:'객석 안내 근무표',source:'yoon',needs:[],body:'21:48–21:54 객석 안내 연습. 대기실 근무조는 22:07 배치.'},
   alive:{title:'안내원 재심문 기록',source:'yoon',needs:['seating','cues'],body:'22:08 빈 대기실을 확인했다. 살아 있는 한재욱과 복도에서 대화한 뒤 그가 혼자 들어가는 것을 봤다.'},
@@ -24,6 +24,17 @@ export const evidence={
   wing:{title:'무대 쪽 출입구 연속 원본',source:'kang',needs:['front','cues'],body:'같은 시간대에 무대 쪽 출입구를 촬영한 편집 전 원본. 22:08 직전 문을 확인한 뒤부터 22:12까지 이 문을 드나든 사람은 없다.'},
   oldReport:{title:'15년 전 제작사 제출 보고서',source:'seo',needs:['priorForm'],body:'제작 책임자 이세경이 반장 신원표를 바꾼 최종본을 제출했다. 문서에는 사고를 낸 팀의 현장 책임자로 강성호가 기록돼 있다.'},
   oldRoster:{title:'15년 전 촬영 현장 원본 기록',source:'kang',needs:['oldReport','wing'],body:'강성호는 사고가 난 날 촬영장에 배치되지 않았다. 한재욱이 보낸 메모는 상영 후 최초 서류를 공개하겠다는 내용이다.'}
+};
+export const stageCueSheet={
+ document:'STG-QS-02',revision:'REV. 02',edition:'사전 배포용',
+ title:'특별 상영회',subtitle:'무대 진행 큐시트',
+ venue:'극장 본무대',window:'22:04–22:10',owner:'무대감독 서문호',
+ rows:[
+  ['ST-01','22:04','리허설 시작','출연진 무대 대기 위치 확인','무대감독 · 출연진'],
+  ['ST-02','22:04–22:10','무대 동선 리허설','입장 → 지정 위치 → 퇴장 동선 점검','무대감독 · 출연진'],
+  ['ST-03','22:10','리허설 종료','무대 정리 및 다음 순서 대기','무대팀']
+ ],
+ assignments:[['무대감독','서문호','큐 콜 · 출연진 동선 진행'],['제작실장','이세경','제작 진행 확인']]
 };
 export const objective=['alive','rescue','received','priorForm','front','wing'];
 export const motive=['oldReport','oldRoster'];

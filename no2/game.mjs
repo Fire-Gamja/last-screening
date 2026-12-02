@@ -1,4 +1,4 @@
-import {episode,cast,evidence,objective,motive,culprit,leadsFor} from './case-data.mjs';
+import {episode,cast,evidence,objective,motive,culprit,leadsFor,stageCueSheet} from './case-data.mjs?v=2';
 const $=id=>document.getElementById(id);
 const key='last-screening-no02-preview-1';
 const blank=()=>({version:1,began:false,found:[],history:{},notes:{},quotes:{},draft:{suspect:'',reason:''},ending:null});
@@ -95,7 +95,9 @@ function localAnswer(id,q,presented){
  if(id==='seo'){
   if(kind==='past')return has('priorForm')?'예전 상영 자료에 당시 제작사가 낸 보고서가 있어요. 원본 명단과 함께 보면 좋겠군요.':'한재욱 씨가 원본을 찾았다고 들었지만 어디에 뒀는지는 모릅니다.';
   if(kind==='call'||kind==='victim')return '22시 12분에 안내원과 들어갔을 때 이미 숨져 있었어요. 발견 시각은 신고 기록에 남았습니다.';
-  return '제가 말한 건 22시 04분부터 진행한 무대 동선 리허설입니다. 명단의 배정과 실제 참석은 다른 얘기죠. 저는 이세경 씨를 직접 못 봤습니다.';
+  if(!presented&&/이세경/.test(q)&&/직접|봤|보셨|목격|참석/.test(q))return '리허설 중 이세경 씨를 직접 보지는 못했습니다.';
+  if(presented==='cues'||/큐시트/.test(q))return '무대팀에 돌린 진행본입니다. 일정과 인력 배정은 거기에 적혀 있어요.';
+  return '제가 진행한 무대 동선 리허설은 22시 4분에 시작해서 22시 10분에 끝났습니다.';
  }
  if(id==='park')return kind==='footage'||presented==='cues'?'두 장비는 같은 기준 시각을 씁니다. 제가 말한 영사실 화면 테스트는 무대 리허설과 별개였습니다.':'영사실에서 화면을 본 건 22시부터 22시 06분까지예요. 그 뒤에도 영사실에서 상영을 준비했죠.';
  if(id==='yoon'){
@@ -223,8 +225,32 @@ function docForm(label,when){
  signature.append(E('span','한재욱','ink'),E('span','●','inkspot'));card.append(E('div',label,'label'),E('h3','상영회 면담 확인서'),E('p','일련번호 · SR–17 / 면담 상대 · 제작실'),E('p','면담 시각 · 미기입'),signature,E('ins',when));
  signature.setAttribute('aria-label','한재욱 서명. 끝 획 옆에 작은 잉크 얼룩');return card;
 }
+function cueTable(label,headers,rows,cls){
+ const table=E('table',undefined,cls),cap=E('caption',label),thead=E('thead'),head=E('tr'),body=E('tbody');
+ headers.forEach(t=>{const th=E('th',t);th.scope='col';head.append(th)});
+ thead.append(head);
+ rows.forEach(cells=>{const row=E('tr');cells.forEach((value,i)=>{
+   const cell=E(i===0?'th':'td');if(i===0)cell.scope='row';
+   if(Array.isArray(value))cell.append(E('strong',value[0]),E('small',value[1]));else cell.textContent=value;
+   row.append(cell);
+ });body.append(row)});
+ table.append(cap,thead,body);return table;
+}
+function renderCueSheet(){
+ const data=stageCueSheet,doc=E('article',undefined,'cue-sheet'),top=E('div',undefined,'cue-head'),ids=E('div',undefined,'cue-doc-ids');
+ ids.append(E('span',data.document+' / '+data.revision),E('span',data.edition,'cue-stamp'));
+ top.append(ids,E('div',data.title,'cue-event'),E('h3',data.subtitle));
+ const metadata=E('dl',undefined,'cue-meta');
+ for(const [label,value] of [['장소',data.venue],['예정 구간',data.window],['작성',data.owner]]){const row=E('div');row.append(E('dt',label),E('dd',value));metadata.append(row)}
+ const footer=E('footer',undefined,'cue-footer');footer.append(E('span','제작실 · 무대팀 공유용'),E('span','1 / 1'));
+ doc.append(top,metadata,
+  cueTable('진행 순서',['큐 번호','예정 시각','진행 / 동선','담당'],data.rows.map(([code,when,name,step,owner])=>[code,when,[name,step],owner]),'cue-run'),
+  cueTable('사전 인력 배정',['직책','성명','담당 업무'],data.assignments,'cue-crew'),footer);
+ return doc;
+}
 function renderMedia(id){
  const target=$('record-media');target.replaceChildren();
+ if(id==='cues'){target.append(renderCueSheet());return}
  if(id==='received'){target.append(docForm('접수된 원본','당일 접수 · 22:24'));return}
  if(id==='priorForm'){
   const div=E('div',undefined,'paper-grid');div.append(docForm('전날 스캔 사본','전날 저장 · 17:40'),docForm('접수대에서 받은 문서','당일 접수 · 22:24'));target.append(div,E('p','두 사진에서 일련번호와 서명의 끝 획 옆 잉크 얼룩을 비교하세요.','muted'));return;
@@ -235,7 +261,7 @@ function renderMedia(id){
   else target.append(E('p','편집 전 원본 요약 · 22:08 / 22:09 / 22:10 / 22:11 / 22:12. 무대 문은 계속 화면 안에 있고 아무도 통과하지 않습니다.','notice'));
   return;
  }
- if(['cues','projection','seating','rescue','alive','oldReport','oldRoster'].includes(id)){
+ if(['projection','seating','rescue','alive','oldReport','oldRoster'].includes(id)){
   const card=E('article',undefined,'paper');card.append(E('div',id==='oldReport'||id==='oldRoster'?'기록 보존본 · 15년 전':'특별 상영회 · 극장 기록','label'),E('h3',evidence[id].title),E('p',evidence[id].body));target.append(card);
  }
 }
@@ -250,7 +276,7 @@ function showRecord(id,parent=''){
  if(parent)close(parent);
  record=id;recordParent=parent;
  $('record-title').textContent=evidence[id].title;
- $('record-text').textContent=evidence[id].body;
+ $('record-text').hidden=id==='cues';$('record-text').textContent=id==='cues'?'':evidence[id].body;
  $('record-state').textContent=has(id)?'이미 보관된 증거입니다.':'';
  $('archive').disabled=has(id);renderMedia(id);open('record');
 }
@@ -268,7 +294,7 @@ function renderTimeline(){
   row.append(E('span',label),track);if(has(k)){const span=E('span',time,'time-span');span.style.left=(x/22*100)+'%';span.style.width=(w/22*100)+'%';span.title=detail;track.append(span)}else track.append(E('span','자료 미확보','timeline-locked'));t.append(row);
  }
  const known=freshTimeline.filter(([id])=>has(id)).length;
- t.append(E('p',known===3?'같은 말을 썼지만 세 작업의 시각은 서로 다릅니다. 이름이 적힌 명단은 실제 참석을 확인한 기록이 아닙니다.':'세 기록을 모으면 서로 다른 세 구간이 한눈에 보입니다.','notice'));
+ t.append(E('p',known===3?'세 기록의 예정 시각과 작업 구간을 대조할 수 있습니다.':'세 기록을 모으면 서로 다른 세 구간이 한눈에 보입니다.','notice'));
 }
 function fillNotes(){
  const id=$('who').value;const list=S.quotes[id]||[];
@@ -279,7 +305,7 @@ function bodyList(container,read=false){
  const t=$(container);t.replaceChildren();
  if(!S.found.length){t.append(E('p','아직 저장한 증거가 없어요.','muted'));return}
  for(const id of S.found){
-   if(read){const d=E('details');d.append(E('summary',evidence[id].title),E('p',evidence[id].body));t.append(d)}
+   if(read){const d=E('details');d.append(E('summary',evidence[id].title),id==='cues'?renderCueSheet():E('p',evidence[id].body));t.append(d)}
    else t.append(B(evidence[id].title,()=>showRecord(id,'dossier')));
  }
  if(!read)t.classList.add('evidence-list');
