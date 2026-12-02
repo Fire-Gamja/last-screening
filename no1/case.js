@@ -106,6 +106,7 @@ function interview(id){
  $('quick').replaceChildren(...prompts.slice(0,3).map(q=>btn(q,()=>ask(q))),btn(['ji','jeong','bak','oh'].includes(id)?prompts[4]:prompts[3],()=>ask(['ji','jeong','bak','oh'].includes(id)?prompts[4]:prompts[3])));
  $('question').value='';drawChat();$('interview-heading').focus({preventScroll:true});
 }
+const UNKNOWN_ANSWER='지금 드릴 수 있는 말은 정전 전후에 보고 들은 것뿐이에요. 어떤 시각이나 자료를 말하는 건가요?';
 function respond(id,q,seen){
  const p=people[id];
  if(id==='min'&&seen.includes('mic')&&seen.includes('lobby')&&/증거|진술|거짓|모순|녹취/.test(q))return ['제가 그 사람을 만난 건 맞아요. 로비 방송이 들리면 제가 거기 있었다고 믿을 줄 알았어요.',[]];
@@ -114,9 +115,9 @@ function respond(id,q,seen){
  if(/마이크|녹음|녹취|방송|오디오|소리|안내|재생|목소리/.test(q))return [p.audio,id==='han'?['mic','schedule']:[]];
  if(/정전|어디|알리바이|위치|시간|있었|21:17/.test(q))return [p.where,['camera']];
  if(/윤태오|윤 선생|피해|관계|사이|알던|아는/.test(q))return [p.who,[]];
- return ['지금 드릴 수 있는 말은 정전 전후에 보고 들은 것뿐이에요. 어떤 시각이나 자료를 말하는 건가요?',[]];
+ return [UNKNOWN_ANSWER,[]];
 }
-const shotNames={idle:'심문 자리에서 듣고 있다',statement:'손바닥을 펴 보이며 설명한다',records:'책상 너머로 조사 자료를 내민다',pressure:'팔짱을 낀 채 시선을 피한다'};
+const shotNames={idle:'심문 자리에서 듣고 있다',statement:'손바닥을 펴 보이며 설명한다',records:'책상 너머로 조사 자료를 내민다',pressure:'팔짱을 낀 채 시선을 피한다',recall:'관자놀이에 손을 대고 당시를 떠올린다',startled:'놀라 잠시 몸을 뒤로 물린다'};
 const shotHref=(id,kind)=>'interviews/'+id+'-'+kind+'.webp';
 const shotCache=new Map();
 function loadShot(id,kind){
@@ -127,7 +128,7 @@ function loadShot(id,kind){
  }
  return shotCache.get(src);
 }
-function warmShots(id){for(const kind of ['statement','records','pressure'])void loadShot(id,kind);}
+function warmShots(id){for(const kind of ['statement','records','pressure','recall','startled'])void loadShot(id,kind);}
 function cutFrame(close){$('interview-cut').classList.toggle('closed',close);}
 async function showShot(id,kind,entry=false){
  const stamp=++shotSeq,src=await loadShot(id,kind);
@@ -139,18 +140,44 @@ async function showShot(id,kind,entry=false){
  else reveal();
 }
 function shotFor(id,q,leads){
+ if(/갑자기|놀랐|놀라|충격|뜻밖|깜짝/.test(q)||(id==='min'&&st.seen.includes('mic')&&st.seen.includes('lobby')&&/증거|진술|거짓|모순|녹취/.test(q)))return ['startled',''];
  if(/모순|거짓|증거를|진술이|정말|확실해|왜 숨/.test(q)||(id==='min'&&/정전|알리바이/.test(q)&&!(/CCTV|카메라|영상/i.test(q))))return ['pressure','잠시 시선을 피한다.'];
  if(leads.some(k=>['docs','gate','audit','schedule','mic'].includes(k)))return ['records','책상 너머로 확인할 자료를 내민다.'];
+ if(!/cctv|카메라|영상/i.test(q)&&/어디|있었|위치|시간|알리바이|정전/.test(q))return ['recall',''];
  if(leads.includes('camera')||/어디|시간|관계|사이|정전|무슨|어떻게|녹음|번호/.test(q))return ['statement','손짓을 보태며 대답한다.'];
  return ['idle',''];
 }
 function presentReaction(id,q,leads){
  const [kind]=shotFor(id,q,leads);void showShot(id,kind);
 }
-function ask(q){
- q=q.trim().slice(0,180);if(!q||!selected)return;const [answer,leads]=respond(selected,q,st.seen);
- if(leads.includes('camera'))st.cam=true;st.chat[selected].push({q,answer,leads});st.chat[selected]=st.chat[selected].slice(-35);
- save();drawChat();presentReaction(selected,q,leads);
+const AI_ENDPOINT='https://iqxpwzrzzjessxbnkabd.supabase.co/functions/v1/no01-interview';
+const AI_ALIASES={location:'어디에 있었나요?',relationship:'피해자와 어떤 사이였나요?',camera:'CCTV 확인해도 되나요?',audio:'마이크에 뭐가 녹음됐나요?',documents:'감정서 사본을 봤나요?',challenge:'그 진술에 모순이 있어요.'};
+const AI_LABELS={location:'알리바이',relationship:'인물 관계',camera:'CCTV',audio:'녹취·안내',documents:'문서',challenge:'진술 추궁',general:'기타'};
+let aiCode='',aiBusy=false,aiEpoch=0;
+function setAIMessage(text){const p=$('ai-status');p.hidden=!text;p.textContent=text;}
+function changeAICode(code){
+ aiCode=code.trim().slice(0,128);aiEpoch++;$('ai-settings').setAttribute('aria-pressed',String(!!aiCode));$('ai-settings').textContent=aiCode?'AI 켜짐':'AI 테스트';$('ai-off').hidden=!aiCode;
+ setAIMessage(aiCode?'AI 테스트 대기 중 · 자유 질문을 입력하세요.':'');
+}
+async function ask(q){
+ q=q.trim().slice(0,180);if(!q||!selected||aiBusy)return;
+ const id=selected,snapshot=st;let [answer,leads]=respond(id,q,snapshot.seen),visualQ=q;
+ if(aiCode&&answer===UNKNOWN_ANSWER){
+  const epoch=aiEpoch;aiBusy=true;$('ask').querySelector('button[type=submit],button').disabled=true;setAIMessage('질문 뜻을 확인 중…');
+  try{
+   const r=await fetch(AI_ENDPOINT,{method:'POST',headers:{'content-type':'application/json','x-playtest-code':aiCode},body:JSON.stringify({question:q}),signal:AbortSignal.timeout(7300),referrerPolicy:'no-referrer'});
+   if(!r.ok)throw Error(String(r.status));
+   const {intent}=await r.json();
+   if(epoch===aiEpoch&&snapshot===st&&Object.hasOwn(AI_LABELS,intent)){
+    if(Object.hasOwn(AI_ALIASES,intent)){visualQ=AI_ALIASES[intent];[answer,leads]=respond(id,visualQ,snapshot.seen);}
+    setAIMessage('AI 분류 · '+AI_LABELS[intent]);
+   }
+  }catch(e){if(epoch===aiEpoch&&snapshot===st)setAIMessage(e.message==='429'?'AI 테스트 횟수를 다 써 기본 심문으로 답했어요.':'AI 응답을 받지 못해 기본 심문으로 답했어요.');}
+  finally{aiBusy=false;$('ask').querySelector('button[type=submit],button').disabled=false;}
+ }
+ if(snapshot!==st)return;
+ if(leads.includes('camera'))st.cam=true;st.chat[id].push({q,answer,leads});st.chat[id]=st.chat[id].slice(-35);save();
+ if(selected===id){drawChat();presentReaction(id,visualQ,leads);}
 }
 function bubble(id,answer,leads=[]){
  const n=el('div','',id==='you'?'bubble you':'bubble');n.append(el('strong',id==='you'?'나':people[id].name),el('p',answer));
@@ -211,7 +238,10 @@ video.addEventListener('play',syncVideo);video.addEventListener('pause',syncVide
 $('video-toggle').addEventListener('click',()=>{if(video.hidden)return;if(video.paused)Promise.resolve(video.play()).catch(fallbackIntro);else video.pause();});
 $('skip').addEventListener('click',()=>start());$('replay').addEventListener('click',()=>showIntro());
 $('seats').addEventListener('click',()=>lobby());$('person-tab').addEventListener('click',()=>$('interview-heading').focus({preventScroll:true}));
-$('ask').addEventListener('submit',e=>{e.preventDefault();ask($('question').value);$('question').value='';});
+$('ask').addEventListener('submit',e=>{e.preventDefault();if(aiBusy)return;const q=$('question');void ask(q.value);q.value='';});
+$('ai-settings').addEventListener('click',()=>open('ai-panel'));
+$('ai-form').addEventListener('submit',e=>{e.preventDefault();const c=$('ai-code');changeAICode(c.value);c.value='';$('ai-panel').close();});
+$('ai-off').addEventListener('click',()=>{changeAICode('');$('ai-panel').close();});
 $('note-person').addEventListener('change',e=>setNote(e.target.value));$('memo').addEventListener('input',e=>{if(noteWho){st.notes[noteWho].text=e.target.value;save();$('note-status').textContent='저장했어요.';}});
 $('cam-time').addEventListener('input',drawCamera);$('cam-save').addEventListener('click',()=>{$('cam-status').textContent=cameraData[activeCamera].frames[Number($('cam-time').value)][2]?(collect('lobby')?'로비 CCTV 기록을 증거로 저장했어요.':'이미 증거함에 있어요.'):'이 시각에는 저장할 단서가 없어요. 다른 시각을 확인하세요.';});
 $('save-record').addEventListener('click',()=>{if(activeRecord){collect(activeRecord);$('save-record').disabled=true;$('record-status').textContent='증거로 저장했어요.';}});
