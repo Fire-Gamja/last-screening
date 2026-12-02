@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="사라진 16mm 필름과 엇갈린 세 사람의 증언. 브라우저 추리게임."><meta name="theme-color" content="#12110f"><title>마지막 상영 | 사건 01</title><style>
+:root{color-scheme:dark;--bg:#12110f;--card:#201e1a;--edge:#464035;--ink:#f8eed9;--muted:#c3b69e;--accent:#ffc887;--green:#a7e4be}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,#382917,transparent 48%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{width:min(1080px,100% - 32px);margin:32px auto 60px}.hero{padding:26px 0;border-top:4px solid var(--accent);border-bottom:1px solid var(--edge);margin-bottom:20px}.kicker,.tag{color:var(--accent);font:700 .77rem/1.4 ui-monospace,monospace;letter-spacing:.12em}.hero h1{font-size:clamp(2.7rem,8vw,5rem);letter-spacing:-.08em;line-height:1.02;margin:8px 0 16px}.hero p{max-width:60ch;margin:0;color:var(--muted)}.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}.card{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:18px;min-width:0}.card h2{margin:3px 0 12px;font-size:1.2rem}.stack{display:grid;gap:16px}.row{display:flex;gap:8px;flex-wrap:wrap}button,input,select{font:inherit}button,select,input[type=text]{padding:9px 11px;border:1px solid #675c4a;border-radius:8px;background:#2b2822;color:var(--ink)}button{cursor:pointer}button:hover{border-color:var(--accent)}button[aria-pressed=true],button.primary{background:var(--accent);color:#23180d;border-color:var(--accent);font-weight:700}button:disabled{opacity:.6;cursor:default}:focus-visible{outline:2px solid #fff3db;outline-offset:3px}.log{height:260px;overflow:auto;overscroll-behavior:contain;padding:10px;margin:12px 0;background:#171613;border-radius:8px}.line{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}.line strong{display:block;color:var(--accent);font-size:.78rem}.line.player strong{color:var(--muted)}.input{display:flex;gap:7px;margin:9px 0}.input input{flex:1;min-width:0}.muted{color:var(--muted);font-size:.85rem}.evidence{display:grid;gap:6px}.evidence button{text-align:left}.evidence button[data-seen=true]::after{content:' · 확인';color:var(--green);font-size:.78rem}.paper{white-space:pre-wrap;border-left:2px solid var(--accent);padding:4px 0 4px 12px;min-height:56px;margin-top:12px}.report label{display:block;margin:7px 0}.report select{width:100%}.report button{margin-top:8px}fieldset{border:0;margin:12px 0 0;padding:0}.result{margin:10px 0 0;white-space:pre-wrap}.success{color:var(--green)}footer{margin:18px 0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:740px){.grid{grid-template-columns:1fr}.log{height:210px}.hero{padding-top:18px}main{margin-top:16px}}
+</style></head><body><main>
+<header class="hero"><div class="kicker">CASE 01 &nbsp; / &nbsp; FILM ARCHIVE</div><h1>마지막 상영</h1><p>폐관을 앞둔 작은 영화관. 마지막 상영 직전, 영사실에서 16mm 원본 필름이 사라졌다. 21:05에는 있었고 21:13에는 사라졌다. 그사이 로비에서는 한 직원의 목소리가 방송됐다.</p></header>
+<div class="grid"><div class="stack">
+<section class="card" aria-labelledby="interview"><div class="tag">01 / INTERVIEW</div><h2 id="interview">용의자 심문</h2>
+<div id="people" class="row" aria-label="심문 대상"></div><p id="role" class="muted"></p><div id="log" class="log" role="log" aria-label="현재 심문 기록" aria-live="polite"></div>
+<form id="chat" class="input"><label class="sr" for="question">심문 질문</label><input type="text" id="question" maxlength="180" placeholder="예: 그때 어디에 있었나요?" required><button class="primary">질문</button></form>
+<div id="quick" class="row" aria-label="질문 예시"></div><p class="muted">직접 묻거나 예시 질문을 선택하세요. 확인한 물증을 제시하면 답변이 달라질 수 있어요.</p></section></div>
+<div class="stack"><section class="card" aria-labelledby="records"><div class="tag">02 / EVIDENCE</div><h2 id="records">증거 기록 <small id="count" class="muted"></small></h2><div id="evidence" class="evidence"></div><div id="paper" class="paper" aria-live="polite">기록을 선택해 열어보세요.</div></section>
+<section class="card report" aria-labelledby="report-title"><div class="tag">03 / CASE REPORT</div><h2 id="report-title">수사 보고서</h2><form id="report"><label for="suspect">누가 필름을 가져갔나요?</label><select id="suspect" required><option value="">용의자 선택</option></select><fieldset><legend>결론을 뒷받침하는 증거</legend><div id="proof" class="muted">열어본 증거만 선택할 수 있어요.</div></fieldset><button id="verdict" class="primary">보고서 제출</button></form><p id="result" class="result" role="status"></p></section></div></div>
+<footer class="row"><button id="reset">처음부터</button><span class="muted">1차 체험판 · 규칙 기반 대화 · 진행은 이 브라우저에 저장됩니다.</span></footer>
+</main><script>
+'use strict';
+const people={seo:{name:'한서진',role:'상영 진행 담당',first:'9시 10분에 제 안내방송 들으셨죠? 저는 로비에 있었어요.'},yun:{name:'강유나',role:'감독',first:'쉬는 시간에도 상영관에 있었어요.'},do:{name:'박도윤',role:'영사기사',first:'뒷문에서 짐을 받고 있었습니다.'}};
+const evidence={time:{title:'01. 영사실 당직 기록',body:'21:05 · 당직자가 선반 위의 원본 릴을 확인했다. 사진에도 릴과 케이스 라벨이 남아 있다.\n21:13 · 당직자가 다시 확인했을 때 릴은 없었다.'},cam:{title:'02. 영사실 복도 CCTV',body:'복도 카메라는 영사실 유일한 출입문을 온전히 비춘다.\n21:08 · 한서진이 회색 장비 카트를 끌고 들어갔다.\n21:11 · 한서진이 같은 카트를 끌고 나왔다.\n21:05 이후 21:13 전까지 이 문을 통과한 다른 사람은 없다.'},pa:{title:'03. 로비 방송 제어 기록',body:'파일: closing_2110.wav\n20:40 · 한서진 계정으로 등록.\n21:10 · 예약 재생 완료. 생방송이 아닌 녹음 파일이다. CCTV와 방송 장비의 기준 시각은 같다.'},call:{title:'04. 강유나 휴대전화 통화 내역',body:'21:06–21:12 · 개인 통화. 통화 시각은 확인되지만 기록에 장소는 남지 않는다.'},cargo:{title:'05. 뒷문 인수 기록',body:'21:06–21:12 · 박도윤이 뒷문에서 장비를 인수했다. 기사와 박도윤의 서명이 함께 남아 있다.'},cart:{title:'06. 회색 장비 카트 수색',body:'카트 안쪽 천 주머니에서 사라진 원본 릴을 발견했다. 릴의 라벨 번호는 당직 사진에 찍힌 번호와 일치한다.'}};
+const fresh=()=>({who:'seo',seen:[],active:'',chat:{seo:[],yun:[],do:[]},done:false});
+const key='last-screening-case-01-v1';
+let st=fresh();try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&people[saved.who]&&Array.isArray(saved.seen)&&Object.keys(people).every(id=>Array.isArray(saved.chat?.[id])))st=saved;}catch(e){}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(st));}catch(e){}};
+const $=id=>document.getElementById(id);
+const button=(title,cb)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.addEventListener('click',cb);return b;};
+const quick=['그때 어디에 있었나요?','21시 10분 방송은 어떻게 했나요?','영사실 CCTV를 보여주면?','회색 카트에 뭐가 있었나요?'];
+const won='사건 해결 · 마지막 상영\n한서진만 필름이 사라진 시간에 영사실을 드나들었다. 21:10 방송은 예약 녹음이어서 로비에 있었다는 알리바이가 되지 않는다. 이후 수색에서 원본 릴이 카트에서 발견됐다.';
+function reply(who,q,seen){
+ const has=k=>seen.includes(k);const cam=/cctv|카메라|영상|출입|복도|들어갔|영사실/i.test(q),pa=/방송|녹음|재생|목소리|생방송|마이크/.test(q),cart=/카트|수레|장비|짐|가방/.test(q),where=/어디|알리바이|있었|그때|21[:시]|9[:시]|누구랑|누구와/.test(q);
+ if(who==='seo'){
+  if(pa&&cam&&has('pa')&&has('cam'))return '맞아요. 방송은 녹음이었고, 그때 영사실에 들렀어요. 그래도 그게 제가 필름을 가져갔다는 뜻인가요?';
+  if(pa)return has('pa')?'…네, 그 방송은 제가 미리 녹음한 거예요. 영사실에는 케이블 가지러 잠깐 들렀어요.':'제 목소리가 나왔잖아요. 관객도 들었을 거예요.';
+  if(cart)return has('cart')?'그 릴이 거기서 나왔다고요? …더는 카트에 케이블만 있었다고 말할 수 없겠네요.':has('cam')?'카트에는 케이블만 실었어요. 안쪽까지 보신 건 아니잖아요.':'회색 카트요? 상영 장비 옮길 때 쓰는 거예요.';
+  if(cam)return has('cam')?'맞아요, 제 모습이네요. 영사실에는 케이블을 가지러 들어갔어요.':'복도에 카메라가 있다면 기록을 확인해 보세요.';
+  if(where)return has('pa')?'방송 나갈 때 제가 로비에 있었던 건 아니에요.':'9시 10분엔 로비였어요. 안내방송도 했고요.';
+  if(/왜|빌|빚|동기|컬렉터/.test(q)&&has('cart'))return '수집가에게 원본을 넘기기로 했어요. 돈이 급했어요.';
+ } 
+ if(who==='yun'){
+  if(/전화|통화|계단/.test(q)||where&&has('call'))return '사실 뒤쪽 계단에 있었어요. 9시 6분부터 12분까지 개인 전화를 받았어요. 작품 얘기는 하고 싶지 않아서 숨겼어요.';
+  if(pa)return '상영관 뒤쪽에서 서진 씨 목소리가 들렸어요. 직접 본 건 아니에요.';
+  if(cam)return '그 사이 영사실에는 들어가지 않았어요.';
+  if(where)return '쉬는 시간에는 상영관에 있었어요. 따로 저를 본 사람이 있는지는 모르겠어요.';
+ }
+ if(who==='do'){
+  if(pa)return '뒷문에서 장비를 받는 동안 서진 씨 목소리가 방송으로 들렸어요. 직접 본 건 아닙니다.';
+  if(cart||where)return '9시 6분쯤부터 12분까지 뒷문에서 장비를 받았어요. 기사님이 서명한 인수 기록도 있어요.';
+  if(cam)return '그 시간에 영사실에 들르지 않았습니다. 복도 CCTV가 남아 있을 겁니다.';
+ }
+ return '그 질문에는 제가 아는 게 없어요. 그날 어디에 있었는지, 방송이나 영사실 얘기라면 답할 수 있어요.';
+}
+function ask(q){q=q.trim();if(!q)return;st.chat[st.who].push([q,reply(st.who,q,st.seen)]);st.chat[st.who]=st.chat[st.who].slice(-35);save();drawChat();}
+function line(name,msg,player){const p=document.createElement('p');p.className=player?'line player':'line';const s=document.createElement('strong');s.textContent=name;p.append(s,document.createTextNode(msg));return p;}
+function drawChat(){const person=people[st.who];$('role').textContent=person.role;for(const b of $('people').children)b.setAttribute('aria-pressed',String(b.dataset.id===st.who));const log=$('log');log.replaceChildren(line(person.name,person.first));for(const [q,a] of st.chat[st.who])log.append(line('나',q,true),line(person.name,a));log.scrollTop=log.scrollHeight;}
+function inspect(id){st.active=id;if(!st.seen.includes(id))st.seen.push(id);save();drawEvidence();}
+function drawEvidence(){const selected=new Set(Array.from($('proof').querySelectorAll('input:checked'),x=>x.value));$('count').textContent=st.seen.length+' / '+Object.keys(evidence).length;for(const b of $('evidence').children){const id=b.dataset.id;b.dataset.seen=String(st.seen.includes(id));b.setAttribute('aria-pressed',String(st.active===id));b.disabled=id==='cart'&&!st.seen.includes('cam');b.textContent=evidence[id].title+(b.disabled?' · CCTV 확인 후 열림':'');}$('paper').textContent=evidence[st.active]?.body??'기록을 선택해 열어보세요.';$('proof').replaceChildren();if(!st.seen.length)$('proof').textContent='열어본 증거만 선택할 수 있어요.';for(const [id,e] of Object.entries(evidence)){if(!st.seen.includes(id))continue;const label=document.createElement('label');const c=document.createElement('input');c.type='checkbox';c.value=id;c.checked=selected.has(id);label.append(c,' '+e.title);$('proof').append(label);}}
+function solve(who,proof){if(who!=='seo')return '그 사람을 범인으로 볼 만큼 근거가 맞물리지 않아요. 필름이 사라진 시간에 영사실 문을 실제로 통과한 사람을 확인해 보세요.';if(!(proof.includes('cam')&&(proof.includes('pa')||proof.includes('cart'))))return '범인은 지목했지만 아직 근거가 부족해요. 출입을 보여주는 기록과, 알리바이를 반박하거나 필름의 행방을 입증하는 물증을 함께 선택해 보세요.';return won;}
+function drawResult(msg=st.done?won:''){const p=$('result');p.textContent=msg;p.classList.toggle('success',st.done);if(st.done)$('suspect').value='seo';$('verdict').disabled=st.done;}
+for(const [id,item] of Object.entries(people)){const b=button(item.name,()=>{st.who=id;save();drawChat();});b.dataset.id=id;$('people').append(b);const op=document.createElement('option');op.value=id;op.textContent=item.name;$('suspect').append(op);}
+for(const [id,item] of Object.entries(evidence)){const b=button(item.title,()=>inspect(id));b.dataset.id=id;$('evidence').append(b);}
+for(const q of quick)$('quick').append(button(q,()=>ask(q)));
+$('chat').addEventListener('submit',e=>{e.preventDefault();ask($('question').value);$('question').value='';});
+$('report').addEventListener('submit',e=>{e.preventDefault();if(st.done)return;const proof=Array.from($('proof').querySelectorAll('input:checked'),c=>c.value);const msg=solve($('suspect').value,proof);st.done=msg===won;save();drawResult(msg);});
+$('reset').addEventListener('click',()=>{if((st.seen.length||Object.values(st.chat).some(x=>x.length))&&!confirm('수사 진행을 지우고 처음부터 시작할까요?'))return;st=fresh();$('report').reset();$('chat').reset();save();drawChat();drawEvidence();drawResult();});
+drawChat();drawEvidence();drawResult();
+</script></body></html>
