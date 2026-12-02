@@ -109,7 +109,7 @@ function interview(id){
  const prompts=['정전 때 어디에 있었나요?','윤태오와 어떤 사이였나요?','CCTV 확인해도 되나요?','마이크에 뭐가 녹음됐나요?','감정서를 봤나요?'];
  $('quick').replaceChildren(...prompts.slice(0,3).map(q=>btn(q,()=>ask(q))),btn(['ji','jeong','bak','oh'].includes(id)?prompts[4]:prompts[3],()=>ask(['ji','jeong','bak','oh'].includes(id)?prompts[4]:prompts[3])));
  if(id==='han'){const q='윤태오의 무선 마이크 녹취록과 로비 안내 재생 기록을 보여주세요.';$('quick').append(btn('녹취록과 재생 기록 요청',()=>ask(q)));}
- $('question').value='';drawChat();$('interview-heading').focus({preventScroll:true});
+ setAIMessage('');$('question').value='';drawChat();$('interview-heading').focus({preventScroll:true});
 }
 const UNKNOWN_ANSWER='지금 드릴 수 있는 말은 정전 전후에 보고 들은 것뿐이에요. 어떤 시각이나 자료를 말하는 건가요?';
 const GREETINGS={min:'안녕하세요. 전시 기획을 맡은 민서연입니다. 무슨 일로 오셨어요?',han:'안녕하세요. 음향 담당 한도윤입니다. 말씀하세요.',ji:'안녕하세요. 전시 사진을 찍은 지해원이에요. 뭐부터 얘기할까요?',bak:'안녕하세요. 야간 경비 백기석입니다. 무슨 일이세요?',oh:'안녕하세요. 오혜림이에요. 어떤 게 궁금하세요?',jeong:'아, 안녕하세요. 작품 등록 담당 정유찬입니다. 말씀하세요.'};
@@ -166,7 +166,7 @@ function shotFor(id,q,leads){
 function presentReaction(id,q,leads){
  const [kind]=shotFor(id,q,leads);void showShot(id,kind);
 }
-const AI_ENDPOINT='https://iqxpwzrzzjessxbnkabd.supabase.co/functions/v1/no01-dialogue';
+const AI_ENDPOINT='https://iqxpwzrzzjessxbnkabd.supabase.co/functions/v1/no01-live-dialogue';
 const NPC_LEADS={bak:['gate','camera'],han:['mic','schedule','camera'],ji:['docs','camera'],oh:['camera'],jeong:['audit','camera'],min:['camera']};
 // Required case records have a stable, explicit route; testimony may be generated.
 function explicitAudioRecords(id,q){
@@ -179,28 +179,24 @@ function explicitAudioRecords(id,q){
 function resolveDialogueLeads(id,q,proposed){
  return [...new Set([...explicitAudioRecords(id,q),...proposed.filter(x=>NPC_LEADS[id].includes(x))])].slice(0,2);
 }
-let aiCode='',aiBusy=false,aiEpoch=0;
+let aiBusy=false;
 function setAIMessage(text){const p=$('ai-status');p.hidden=!text;p.textContent=text;}
-function changeAICode(code){
- aiCode=code.trim().slice(0,128);aiEpoch++;$('ai-settings').setAttribute('aria-pressed',String(!!aiCode));$('ai-settings').textContent=aiCode?'AI 켜짐':'AI 테스트';$('ai-off').hidden=!aiCode;
- setAIMessage(aiCode?'AI 심문 켜짐 · 자유롭게 질문하세요.':'');
-}
 async function ask(q){
  q=q.trim().slice(0,180);if(!q||!selected||aiBusy)return;
  const id=selected,snapshot=st;let [answer,leads]=respond(id,q,snapshot.seen),visual='';
- if(aiCode){
-  const epoch=aiEpoch;aiBusy=true;$('ask').querySelector('button[type=submit],button').disabled=true;setAIMessage(people[id].name+'이(가) 답을 생각 중…');
+ {
+  aiBusy=true;$('ask').querySelector('button[type=submit],button').disabled=true;setAIMessage(people[id].name+'이(가) 답을 생각 중…');
   try{
    const history=snapshot.chat[id].slice(-4).map(({q,answer})=>({q,answer}));
-   const r=await fetch(AI_ENDPOINT,{method:'POST',headers:{'content-type':'application/json','x-playtest-code':aiCode},body:JSON.stringify({suspect:id,question:q,seen:snapshot.seen,history}),signal:AbortSignal.timeout(11000),referrerPolicy:'no-referrer'});
+   const r=await fetch(AI_ENDPOINT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({suspect:id,question:q,seen:snapshot.seen,history}),signal:AbortSignal.timeout(11000),referrerPolicy:'no-referrer'});
    if(!r.ok)throw Error(String(r.status));
    const data=await r.json();
    if(typeof data.reply!=='string'||!data.reply.trim()||data.reply.length>330||!Object.hasOwn(shotNames,data.visual)||!Array.isArray(data.leads))throw Error('shape');
-   if(epoch===aiEpoch&&snapshot===st){
+   if(snapshot===st){
     answer=data.reply.trim();visual=data.visual;leads=resolveDialogueLeads(id,q,data.leads);if(explicitAudioRecords(id,q).length)visual='records';
-    setAIMessage('AI 대화 · '+people[id].name);
+    if(selected===id)setAIMessage('AI 대화 · '+people[id].name);
    }
-  }catch(e){if(epoch===aiEpoch&&snapshot===st)setAIMessage(e.message==='429'?'AI 테스트 한도를 다 써 기본 심문으로 답했어요.':'AI 답변을 받지 못해 기본 심문으로 답했어요.');}
+  }catch(e){if(snapshot===st&&selected===id)setAIMessage(e.message==='429'?'이 챕터의 AI 한도를 다 써 기본 심문으로 답했어요.':'AI 답변을 받지 못해 기본 심문으로 답했어요.');}
   finally{aiBusy=false;$('ask').querySelector('button[type=submit],button').disabled=false;}
  }
  if(snapshot!==st)return;
@@ -242,20 +238,7 @@ function renderDossierEvidence(){
  $('evidence-list').replaceChildren(...(st.seen.length?st.seen.map(id=>{const a=el('article');a.append(el('strong',records[id].title),el('p',records[id].body));return a}):[el('p','아직 저장한 증거가 없어요. 진술을 듣고 관련 자료를 직접 확인해 보세요.')]));
 }
 function showEvidence(){openDossier('evidence')}
-const REPORT_ENDPOINT='https://iqxpwzrzzjessxbnkabd.supabase.co/functions/v1/no01-report';
 const reportProof=['lobby','schedule','mic'];
-const reportNudge='아직 이 사람을 지목할 근거가 충분하지 않아요. 확보한 증거가 어떤 진술과 어긋나고, 그게 왜 이 사람을 가리키는지 연결해 주세요.';
-function localReport(reason){
- const clauses=reason.normalize('NFKC').toLowerCase().split(/[.!?。！？\n]+/).map(x=>x.replace(/[\s,·]+/g,''));
- const video=/(?:cctv|카메라|영상|화면|녹화)/i, place=/(?:로비|안내데스크|접수대|안내마이크)/;
- const empty=/(?:비어|텅비|아무도(?:없|안보)|사람(?:이)?없|민서연(?:이|은|는)?(?:안보|없|보이지않)|안보였|보이지않|그녀(?:가|는)?없)/;
- const broadcast=/(?:방송|안내|멘트)/, playback=/(?:예약(?:된|재생|해|되|녹음)|자동(?:으로)?재생|녹음(?:파일|된|이재생|이었|이었다|해둔|을틀)|사전(?:에)?녹음|미리.{0,10}(?:녹음|녹화|녹취)|실시간(?:이|방송이)?아니|현장방송(?:이)?아니)/;
- const audio=/(?:녹취|녹음|음성기록|무선마이크|윤태오.{0,4}마이크)/, gallery=/(?:전시실|전시장|피해자(?:의)?(?:곁|옆)|범행현장|사건현장|현장)/, name=/(?:민서연|민기획자|그녀|기획자|그사람)/;
- const presence=/(?:부르|불렀|불러|찾는목소리|이름을(?:말|언급)|함께(?:있|였)|같이(?:있|였)|있었|있던|있다는|만났|만난|들어왔|목소리(?:가|도)?(?:들|남)|가리킨|있음을)/;
- const contradicted=clauses.some(x=>(/(?:예약|자동|녹음파일).{0,7}(?:아니었|아니다|아닙니다|되지않|안됐)/.test(x)&&!playback.test(x))||(/(?:cctv|카메라|영상).{0,16}민서연.{0,12}(?:찍혔|찍혀|보였|나왔)/i.test(x)&&place.test(x)&&!empty.test(x))||(/(?:전시실|현장).{0,12}(?:없었다|없었습니다|가지않았다)/.test(x)&&name.test(x))||/(?:찌르는|살해하는|때리는|죽이는).{0,12}(?:영상|화면|cctv)/i.test(x));
- const any=(...tests)=>clauses.some(x=>tests.every(t=>t.test(x)));
- return !contradicted&&any(video,place,empty)&&any(broadcast,playback)&&any(audio,gallery,name,presence);
-}
 function drawReportReferences(){
  const list=$('report-records'),memos=$('report-memos');
  $('report-evidence-label').textContent='확보한 증거 · '+st.seen.length+'개';
@@ -282,7 +265,7 @@ function drawEnding(focus=false){
  if(focus&&dossier.open&&filePage==='report'){$('dossier-page').scrollTop=0;heading.focus({preventScroll:true});}
 }
 
-let grading=null,armed=null;
+let armed=null;
 function dismissArrest(){
  armed=null;$('arrest-confirm').hidden=true;
 }
@@ -323,12 +306,12 @@ function renderReport(){
 function showReport(){openDossier('report');}
 function reportDraft(){
  const person=$('verdict-person').value,reason=$('verdict-reason').value.trim();
- if(!ids.includes(person)||reason.length<8){$('report-feedback').textContent='용의자를 선택하고, 그렇게 판단한 이유를 한 문장 이상 적어 주세요.';return null;}
+ if(!ids.includes(person)||!reason){$('report-feedback').textContent='용의자를 선택하고, 그렇게 판단한 이유를 한 문장 이상 적어 주세요.';return null;}
  syncReportDraft();
  return {person,reason};
 }
 function requestArrest(force=false){
- if(grading||st.done||st.failed)return;
+ if(st.done||st.failed)return;
  dismissArrest();clearReportGuidance();
  const draft=reportDraft();
  if(!draft)return;
@@ -338,40 +321,14 @@ function requestArrest(force=false){
  $('arrest-description').textContent='지목한 용의자: '+people[draft.person].name+'. 체포를 확정하시겠어요? 잘못 지목하면 이 사건을 처음부터 다시 수사해야 합니다.'+(missing.length?' 아직 확인하지 못한 증거가 있어요.':'');
  $('arrest-confirm').hidden=false;$('arrest-heading').focus();
 }
-async function submitReport(){
- if(!armed||grading||st.done||st.failed)return;
- const {person,reason}=armed,feedback=$('report-feedback');
+function submitReport(){
+ if(!armed||st.done||st.failed)return;
+ const {person}=armed;
  dismissArrest();clearReportGuidance();
  if(person!=='min'){st.failed=person;save();lobby(false);drawFailure(true);return;}
  const missing=missingProof();
  if(missing.length){explainMissing(missing);return;}
- const snapshot=st,form=$('verdict');
- let accepted=false;
- if(aiCode){
-  const request=grading=new AbortController(), code=aiCode,epoch=aiEpoch;
-  form.setAttribute('aria-busy','true');
-  for(const id of ['verdict-submit','verdict-person','verdict-reason'])$(id).disabled=true;
-  feedback.textContent='제출한 추리와 확보한 증거를 대조하고 있어요…';
-  try{
-   const response=await fetch(REPORT_ENDPOINT,{method:'POST',headers:{'content-type':'application/json','x-playtest-code':code},body:JSON.stringify({suspect:person,report:reason,seen:snapshot.seen}),signal:AbortSignal.any([request.signal,AbortSignal.timeout(12500)]),referrerPolicy:'no-referrer'});
-   if(!response.ok)throw Error(String(response.status));
-   const result=await response.json();
-   if(typeof result.accepted!=='boolean')throw Error('response');
-   accepted=result.accepted;
-  }catch(e){
-   if(request.signal.aborted||st!==snapshot)return;
-   accepted=localReport(reason);
-   if(!accepted){
-    feedback.textContent=(e.message==='429'?'AI 테스트 한도를 다 써 기본 판정으로 확인했어요. ':e.message==='401'?'AI 테스트 코드를 확인할 수 없어 기본 판정으로 확인했어요. ':'AI 판정을 받지 못해 기본 판정으로 확인했어요. ')+reportNudge;
-    return;
-   }
-  }finally{
-   if(grading===request){grading=null;form.removeAttribute('aria-busy');for(const id of ['verdict-submit','verdict-person','verdict-reason'])$(id).disabled=false;}
-  }
-  if(request.signal.aborted||st!==snapshot)return;
-  if(epoch!==aiEpoch){feedback.textContent='AI 설정이 바뀌었어요. 추리를 다시 제출해 주세요.';return;}
- }else accepted=localReport(reason);
- if(!accepted){feedback.textContent=reportNudge;return;}
+ // The report text is player-authored case notes, not a second verdict.
  st.done=true;st.finalDocs=st.seen.includes('docs');save();drawEnding(true);
 }
 for(const id of ids){const p=people[id],b=btn('',()=>interview(id));const [x,y,h,w]=seats[id];b.style.setProperty('--seat-x',x+'%');b.style.setProperty('--seat-y',(y-9)+'%');b.style.setProperty('--seat-h',h+'%');b.style.setProperty('--seat-w',w+'%');b.addEventListener('pointerenter',()=>{void loadShot(id,'idle');},{once:true});b.dataset.id=id;b.setAttribute('aria-label',p.name+' 심문');const label=el('span','','seat');label.append(el('strong',p.name),el('small',p.job));b.append(label);$('people').append(b);$('note-person').add(new Option(p.name,id));$('verdict-person').add(new Option(p.name,id));}
@@ -390,9 +347,6 @@ $('video-toggle').addEventListener('click',()=>{if(video.hidden)return;if(video.
 $('skip').addEventListener('click',()=>start());$('replay').addEventListener('click',()=>showIntro());
 $('seats').addEventListener('click',()=>lobby());
 $('ask').addEventListener('submit',e=>{e.preventDefault();if(aiBusy)return;const q=$('question');void ask(q.value);q.value='';});
-$('ai-settings').addEventListener('click',()=>open('ai-panel'));
-$('ai-form').addEventListener('submit',e=>{e.preventDefault();const c=$('ai-code');changeAICode(c.value);c.value='';$('ai-panel').close();});
-$('ai-off').addEventListener('click',()=>{changeAICode('');$('ai-panel').close();});
 $('note-person').addEventListener('change',e=>setNote(e.target.value));$('memo').addEventListener('input',e=>{if(noteWho){st.notes[noteWho].text=e.target.value;save();$('note-status').textContent='저장했어요.';}});
 $('cam-time').addEventListener('input',drawCamera);$('cam-save').addEventListener('click',()=>{$('cam-status').textContent=cameraData[activeCamera].frames[Number($('cam-time').value)][2]?(collect('lobby')?'로비 CCTV 기록을 증거로 저장했어요.':'이미 증거함에 있어요.'):'이 시각에는 저장할 단서가 없어요. 다른 시각을 확인하세요.';});
 $('save-record').addEventListener('click',()=>{if(activeRecord){collect(activeRecord);$('save-record').disabled=true;$('record-status').textContent='증거로 저장했어요.';}});
@@ -408,9 +362,9 @@ $('report-audio').addEventListener('click',()=>{
 });
 $('report-cctv').addEventListener('click',()=>{closeDossier(true);activeCamera='lobby';showCamera();});
 for(const id of ['verdict-person','verdict-reason'])$(id).addEventListener('input',()=>{syncReportDraft();dismissArrest();clearReportGuidance();});
-function leaveReport(){dismissArrest();if(grading){grading.abort();clearReportGuidance();}}
+function leaveReport(){dismissArrest();}
 function resetCase(){
- grading?.abort();dismissArrest();clearReportGuidance();
+ dismissArrest();clearReportGuidance();
  st=empty();selected='';noteWho='';activeRecord='';save();
  if(dossier.open)closeDossier(true);
  $('verdict').reset();$('verdict').hidden=false;$('result').replaceChildren();$('cam-time').value='0';activeCamera='gallery';showIntro();
