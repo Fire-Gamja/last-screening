@@ -39,14 +39,6 @@ const cameraData={
 };
 let activeCamera='gallery';
 const ids=Object.keys(people), keys=Object.keys(records);
-const actorMasks={
-min:'polygon(17% 49%,18% 42%,20% 36%,24% 35%,27% 38%,29% 45%,28% 51%,34% 56%,34% 65%,32% 78%,34% 88%,36% 100%,9% 100%,10% 88%,14% 76%,14% 64%,15% 57%,20% 53%)',
-han:'polygon(42% 43%,43% 38%,46% 35%,50% 36%,52% 41%,52% 50%,57% 54%,60% 58%,61% 72%,64% 83%,64% 100%,36% 100%,36% 84%,37% 74%,37% 63%,39% 57%,44% 53%)',
-ji:'polygon(70% 45%,71% 39%,74% 36%,78% 37%,81% 43%,81% 50%,79% 53%,85% 59%,87% 69%,88% 78%,90% 89%,94% 100%,65% 100%,65% 85%,66% 73%,66% 61%,70% 55%,72% 51%)',
-bak:'polygon(22% 10%,23% 6%,25% 4%,27% 4%,29% 7%,30% 13%,29% 17%,29% 19%,34% 21%,36% 25%,37% 35%,17% 35%,18% 24%,21% 21%,24% 19%,23% 16%)',
-oh:'polygon(45% 13%,45% 9%,47% 6%,50% 5%,52% 6%,54% 10%,54% 15%,52% 20%,55% 23%,59% 23%,61% 29%,61% 35%,41% 35%,42% 26%,44% 23%,45% 18%)',
-jeong:'polygon(71% 10%,72% 6%,75% 4%,78% 4%,80% 7%,81% 12%,80% 18%,79% 20%,84% 23%,86% 27%,86% 36%,66% 36%,67% 27%,70% 23%,73% 20%,72% 17%)'
-};
 const seats={min:[24,46,46,24],han:[48,46,46,25],ji:[76,46,46,25],bak:[26,13,28,19],oh:[50,13,28,19],jeong:[76,13,28,19]};
 const empty=()=>({started:false,done:false,finalDocs:false,introVersion:0,seen:[],cam:false,chat:Object.fromEntries(ids.map(id=>[id,[]])),notes:Object.fromEntries(ids.map(id=>[id,{text:'',quotes:[]}]))});
 function migrate(data){
@@ -59,7 +51,7 @@ function migrate(data){
  }return out;
 }
 let st=empty();try{st=migrate(JSON.parse(localStorage.getItem(STORE)));}catch{}
-let sceneIndex=-1,selected='',noteWho='',activeRecord='',fallbackTimer=0,actorAnimation=0;
+let sceneIndex=-1,selected='',noteWho='',activeRecord='',fallbackTimer=0,shotSeq=0,shotTimer=0;
 const sceneStops=[3.1,8.5,12.5];
 function save(){try{localStorage.setItem(STORE,JSON.stringify(st));}catch{}}
 function el(tag,value,cls){const node=document.createElement(tag);if(value)node.textContent=value;if(cls)node.className=cls;return node}
@@ -97,23 +89,17 @@ function start(focus=true){
 }
 function lobby(focus=true){
  const old=selected;selected='';resetReaction();
- const stage=$('stage');clearTimeout(actorAnimation);
- if(old){stage.dataset.actor='leaving';actorAnimation=setTimeout(()=>{if(!selected)stage.dataset.actor='';},580);}else stage.dataset.actor='';
+ shotSeq++;clearTimeout(shotTimer);cutFrame(false);$('interview-shot').hidden=true;
  for(const id of ['tools','transcript','composer','seats','role'])$(id).hidden=true;
  for(const id of ['people','lobby-copy'])$(id).hidden=false;
- $('stage').dataset.mode='lobby';$('scene-location').textContent='21:23 · 응접실';$('solved-lobby').hidden=!st.done;
+ $('stage').dataset.mode='lobby';for(const person of ids)void loadShot(person,'idle');$('scene-location').textContent='21:23 · 응접실';$('solved-lobby').hidden=!st.done;
  if(focus)(old?$('people').querySelector('[data-id="'+old+'"]'):$('lobby-heading'))?.focus({preventScroll:true});
 }
 function interview(id){
  selected=id;for(const name of ['tools','transcript','composer','seats','role'])$(name).hidden=false;
  for(const name of ['people','lobby-copy'])$(name).hidden=true;
- const p=people[id],stage=$('stage'),[x,y]=seats[id],actor=$('actor-art');
- clearTimeout(actorAnimation);resetReaction();
- actor.style.setProperty('--actor-clip',actorMasks[id]);actor.dataset.row=y<25?'standing':'seated';
- actor.style.setProperty('--actor-origin',x+'% '+y+'%');
- actor.style.setProperty('--actor-x',(50-x)+'%');actor.style.setProperty('--actor-y',(35-y)+'%');
- stage.dataset.actor='entering';stage.dataset.mode='interview';
- requestAnimationFrame(()=>requestAnimationFrame(()=>{if(selected===id)stage.dataset.actor='ready';}));
+ const p=people[id];resetReaction();
+ $('stage').dataset.mode='interview';showShot(id,'idle',true);warmShots(id);
  $('role').textContent=p.name+' · '+p.job;$('scene-location').textContent='개별 심문';
  $('person-tab').textContent='심문 · '+p.name;
  const prompts=['정전 때 어디에 있었나요?','윤태오와 어떤 사이였나요?','CCTV 확인해도 되나요?','마이크에 뭐가 녹음됐나요?','감정서를 봤나요?'];
@@ -130,17 +116,38 @@ function respond(id,q,seen){
  if(/윤태오|윤 선생|피해|관계|사이|알던|아는/.test(q))return [p.who,[]];
  return ['지금 드릴 수 있는 말은 정전 전후에 보고 들은 것뿐이에요. 어떤 시각이나 자료를 말하는 건가요?',[]];
 }
-function resetReaction(){$('stage').dataset.reaction='';$('reaction').hidden=true;$('reaction-prop').hidden=true;}
+const shotNames={idle:'심문 자리에서 듣고 있다',statement:'손바닥을 펴 보이며 설명한다',records:'책상 너머로 조사 자료를 내민다',pressure:'팔짱을 낀 채 시선을 피한다'};
+const shotHref=(id,kind)=>'interviews/'+id+'-'+kind+'.webp';
+const shotCache=new Map();
+function loadShot(id,kind){
+ const src=shotHref(id,kind);
+ if(!shotCache.has(src)){
+  const img=new Image();img.decoding='async';img.src=src;
+  shotCache.set(src,img.decode().then(()=>src).catch(()=>{shotCache.delete(src);return null;}));
+ }
+ return shotCache.get(src);
+}
+function warmShots(id){for(const kind of ['statement','records','pressure'])void loadShot(id,kind);}
+function cutFrame(close){$('interview-cut').classList.toggle('closed',close);}
+async function showShot(id,kind,entry=false){
+ const stamp=++shotSeq,src=await loadShot(id,kind);
+ if(stamp!==shotSeq||selected!==id)return;if(!src){cutFrame(false);return;}
+ const pic=$('interview-art'),holder=$('interview-shot');
+ const reveal=()=>{if(stamp!==shotSeq||selected!==id)return;pic.src=src;pic.alt=people[id].name+' · '+shotNames[kind];pic.dataset.shot=kind;holder.hidden=false;requestAnimationFrame(()=>cutFrame(false));};
+ clearTimeout(shotTimer);
+ if(entry&&!matchMedia('(prefers-reduced-motion: reduce)').matches){cutFrame(true);shotTimer=setTimeout(reveal,145);}
+ else reveal();
+}
+function resetReaction(){$('reaction').hidden=true;}
+function shotFor(id,q,leads){
+ if(/모순|거짓|증거를|진술이|정말|확실해|왜 숨/.test(q)||(id==='min'&&/정전|알리바이/.test(q)&&!(/CCTV|카메라|영상/i.test(q))))return ['pressure','잠시 시선을 피한다.'];
+ if(leads.some(k=>['docs','gate','audit','schedule','mic'].includes(k)))return ['records','책상 너머로 확인할 자료를 내민다.'];
+ if(leads.includes('camera')||/어디|시간|관계|사이|정전|무슨|어떻게|녹음|번호/.test(q))return ['statement','손짓을 보태며 대답한다.'];
+ return ['idle',''];
+}
 function presentReaction(id,q,leads){
- const stage=$('stage'),line=$('reaction'),prop=$('reaction-prop');
- let kind='talk',action='잠시 생각을 정리한다.',label='';
- if(leads.includes('camera')){kind='point';action='시선을 옆으로 돌려 카메라 이야기를 꺼낸다.';label='CCTV';}
- else if(leads.some(k=>['docs','gate','audit','schedule'].includes(k))){kind='present';action='확인할 자료를 앞으로 내민다.';label='조사 자료';}
- else if(id==='min'&&/정전|어디|모순|증거|거짓|진술/.test(q)){kind='hesitate';action='잠깐 몸을 뒤로 뺀다.';}
- else if(/윤태오|피해자|사이|관계/.test(q)){kind='quiet';action='말을 고르듯 몸을 낮춘다.';}
- stage.dataset.reaction='';void stage.offsetWidth;
- prop.hidden=!label;prop.textContent=label;line.hidden=false;line.textContent=action;
- stage.dataset.reaction=kind;
+ const [kind,action]=shotFor(id,q,leads),line=$('reaction');
+ line.hidden=!action;line.textContent=action;void showShot(id,kind);
 }
 function ask(q){
  q=q.trim().slice(0,180);if(!q||!selected)return;const [answer,leads]=respond(selected,q,st.seen);
@@ -191,7 +198,7 @@ function showReport(){
  $('proof').replaceChildren(...(st.seen.length?st.seen.map(id=>{const label=el('label');const box=el('input');box.type='checkbox';box.value=id;label.append(box,document.createTextNode(' '+records[id].title));return label}):[el('p','저장한 증거가 없습니다.')]));
  }open('report')
 }
-for(const id of ids){const p=people[id],b=btn('',()=>interview(id));const [x,y,h,w]=seats[id];b.style.setProperty('--seat-x',x+'%');b.style.setProperty('--seat-y',(y-9)+'%');b.style.setProperty('--seat-h',h+'%');b.style.setProperty('--seat-w',w+'%');b.dataset.id=id;b.setAttribute('aria-label',p.name+' 심문');const label=el('span','','seat');label.append(el('strong',p.name),el('small',p.job));b.append(label);$('people').append(b);$('note-person').add(new Option(p.name,id));$('verdict-person').add(new Option(p.name,id));}
+for(const id of ids){const p=people[id],b=btn('',()=>interview(id));const [x,y,h,w]=seats[id];b.style.setProperty('--seat-x',x+'%');b.style.setProperty('--seat-y',(y-9)+'%');b.style.setProperty('--seat-h',h+'%');b.style.setProperty('--seat-w',w+'%');b.addEventListener('pointerenter',()=>{void loadShot(id,'idle');},{once:true});b.dataset.id=id;b.setAttribute('aria-label',p.name+' 심문');const label=el('span','','seat');label.append(el('strong',p.name),el('small',p.job));b.append(label);$('people').append(b);$('note-person').add(new Option(p.name,id));$('verdict-person').add(new Option(p.name,id));}
 function goCameraTime(i){$('cam-time').value=String(Math.max(0,Math.min(times.length-1,i)));drawCamera();}
 for(const [i,t] of times.entries()){const b=btn(t,()=>goCameraTime(i));b.dataset.i=String(i);$('cam-ticks').append(b);}
 $('cam-prev').addEventListener('click',()=>goCameraTime(Number($('cam-time').value)-1));
