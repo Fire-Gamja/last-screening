@@ -418,11 +418,21 @@ function resetCase(){
 $('reset').addEventListener('click',()=>{if(confirm('이 사건의 심문 기록과 노트를 지울까요? 프롤로그 진행은 남습니다.'))resetCase();});
 const dossier=$('dossier'),dossierTabs=[...dossier.querySelectorAll('[data-file-tab]')];
 let filePage='victim',dossierTimer=0;
+function updateCover(key,person=''){
+ const img=$('cover-portrait'),victim=key==='victim',suspect=people[person];
+ const src=victim?'victim-yoon.webp':suspect?shotHref(person,'idle'):'';
+ $('cover-kicker').textContent=victim?'VICTIM · NO.01':suspect?'SUSPECT · NO.01':'CASE FILE · NO.01';
+ $('cover-title').textContent=victim?'윤태오':suspect?suspect.name:'정전 90초';
+ $('cover-caption').textContent=victim?'미술품 감정인':suspect?suspect.job:'비공개 전시회 · 수사 기록';
+ img.hidden=!src;
+ if(src){if(img.getAttribute('src')!==src)img.src=src;img.alt=$('cover-title').textContent+'의 인물 사진';}
+}
 function chooseFile(key,focus=false){
  const tab=dossierTabs.find(b=>b.dataset.fileTab===key);if(!tab)return;
  if(filePage==='report'&&key!=='report')leaveReport();
  if(key==='suspects'&&filePage!=='suspects')clearProfile();
  filePage=key;
+ updateCover(key,key==='suspects'?profilePerson:'');
  for(const b of dossierTabs){const active=b===tab;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;$(b.getAttribute('aria-controls')).hidden=!active;}
  if(key==='notes'&&!noteWho)setNote(selected||ids[0]);
  if(key==='evidence')renderDossierEvidence();
@@ -459,9 +469,9 @@ const profiles={
  oh:[46,'비공개 전시에 작품을 대여한 소장가.','대여한 작품의 감정을 윤태오에게 의뢰했다.'],
  jeong:[33,'전시 작품의 등록과 목록을 관리하는 담당자.','작품 목록을 검토하면서 윤태오와 업무상 연락했다.']
 };
-let profileOrigin=null;
+let profileOrigin=null,profilePerson='';
 function showProfile(id,origin){
- const p=people[id],[age,bio,relation]=profiles[id];profileOrigin=origin;
+ const p=people[id],[age,bio,relation]=profiles[id];profileOrigin=origin;profilePerson=id;updateCover('suspects',id);
  const photo=el('img');photo.src=shotHref(id,'idle');photo.alt=p.name+'의 인물 이미지';photo.width=512;photo.height=384;
  const head=el('div','','profile-head'),copy=el('div');
  const name=el('h3',p.name);name.tabIndex=-1;
@@ -476,7 +486,7 @@ function showProfile(id,origin){
 function clearProfile(focus=false){
  $('suspect-profile').hidden=true;$('suspect-index').hidden=false;
  if(focus)profileOrigin?.focus();
- profileOrigin=null;
+ profileOrigin=null;profilePerson='';updateCover('suspects');
 }
 for(const id of ids){
  const p=people[id],b=btn('',()=>showProfile(id,b));
