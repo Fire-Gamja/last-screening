@@ -163,6 +163,17 @@ function presentReaction(id,q,leads){
 }
 const AI_ENDPOINT='https://iqxpwzrzzjessxbnkabd.supabase.co/functions/v1/no01-dialogue';
 const NPC_LEADS={bak:['gate','camera'],han:['mic','schedule','camera'],ji:['docs','camera'],oh:['camera'],jeong:['audit','camera'],min:['camera']};
+// Required case records have a stable, explicit route; testimony may be generated.
+function explicitAudioRecords(id,q){
+ if(id!=='han'||!/보여|열어|들려|확인|알려|재생해|찾아|볼 수|볼수|들을 수|들을수|줘|주세요/.test(q))return [];
+ const results=[];
+ if(/녹취(?:록)?|마이크.{0,14}녹음|마이크.{0,14}기록|음성\s*기록/.test(q))results.push('mic');
+ if(/(?:예약|자동|안내|방송)?.{0,5}재생\s*(?:기록|내역|시간)|예약\s*(?:기록|내역)|조정실.{0,9}(?:단말|기록)/.test(q))results.push('schedule');
+ return results;
+}
+function resolveDialogueLeads(id,q,proposed){
+ return [...new Set([...explicitAudioRecords(id,q),...proposed.filter(x=>NPC_LEADS[id].includes(x))])].slice(0,2);
+}
 let aiCode='',aiBusy=false,aiEpoch=0;
 function setAIMessage(text){const p=$('ai-status');p.hidden=!text;p.textContent=text;}
 function changeAICode(code){
@@ -181,13 +192,14 @@ async function ask(q){
    const data=await r.json();
    if(typeof data.reply!=='string'||!data.reply.trim()||data.reply.length>330||!Object.hasOwn(shotNames,data.visual)||!Array.isArray(data.leads))throw Error('shape');
    if(epoch===aiEpoch&&snapshot===st){
-    answer=data.reply.trim();visual=data.visual;leads=[...new Set(data.leads.filter(k=>NPC_LEADS[id].includes(k)))].slice(0,2);
+    answer=data.reply.trim();visual=data.visual;leads=resolveDialogueLeads(id,q,data.leads);if(explicitAudioRecords(id,q).length)visual='records';
     setAIMessage('AI 대화 · '+people[id].name);
    }
   }catch(e){if(epoch===aiEpoch&&snapshot===st)setAIMessage(e.message==='429'?'AI 테스트 한도를 다 써 기본 심문으로 답했어요.':'AI 답변을 받지 못해 기본 심문으로 답했어요.');}
   finally{aiBusy=false;$('ask').querySelector('button[type=submit],button').disabled=false;}
  }
  if(snapshot!==st)return;
+ leads=resolveDialogueLeads(id,q,leads);
  if(leads.includes('camera'))st.cam=true;st.chat[id].push({q,answer,leads});st.chat[id]=st.chat[id].slice(-35);save();
  if(selected===id){drawChat();if(visual)void showShot(id,visual);else presentReaction(id,q,leads);}
 }
