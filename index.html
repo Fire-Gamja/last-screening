@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="description" content="사라진 16mm 필름과 엇갈린 세 사람의 증언. 브라우저 추리게임."><meta name="theme-color" content="#12110f"><link rel="preload" as="image" href="./assets/cinema-cast.webp"><title>마지막 상영 | 사건 01</title><style>:root{color-scheme:dark;--bg:#130e0d;--glass:#1e1615;--ink:#f6ebd6;--gold:#e5bc7e;--edge:#6c5238;--muted:#c5b19b;--good:#a9d6b1;font:16px/1.45 system-ui,sans-serif}
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="description" content="사라진 16mm 필름과 엇갈린 세 사람의 증언. 브라우저 추리게임."><meta name="theme-color" content="#12110f"><link rel="preload" as="image" href="./assets/cinema-cast.webp"><title>마지막 상영 | 프롤로그</title><style>:root{color-scheme:dark;--bg:#130e0d;--glass:#1e1615;--ink:#f6ebd6;--gold:#e5bc7e;--edge:#6c5238;--muted:#c5b19b;--good:#a9d6b1;font:16px/1.45 system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:#18110f;color:var(--ink)}button,input,select{font:inherit}button,select,input[type=text]{border:1px solid var(--edge);border-radius:6px;background:#2a1e18;color:var(--ink);padding:8px 11px}button{cursor:pointer}button:hover{border-color:var(--gold)}button:disabled{cursor:default;opacity:.52}button[aria-pressed=true],button.primary{background:var(--gold);color:#231710;font-weight:700}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #fff1cb;outline-offset:2px}
 .shell{width:100%;max-width:1600px;margin:auto;background:#17110f;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:100svh;min-height:100dvh}.top{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:9px max(13px,env(safe-area-inset-right)) 9px max(13px,env(safe-area-inset-left));border-bottom:1px solid var(--edge);background:linear-gradient(95deg,#281a14,#18100e)}.tag{font:700 .69rem/1.25 ui-monospace,monospace;color:var(--gold);letter-spacing:.14em}.top h1{margin:2px 0;font-size:clamp(1.08rem,3vw,1.8rem);font-family:Georgia,"Batang",serif;letter-spacing:-.055em}.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.tools button{min-height:36px;font-size:.84rem;white-space:nowrap}.stage{display:grid;grid-template-columns:minmax(250px,34%) minmax(0,1fr);overflow:hidden}
 .transcript{z-index:1;display:flex;flex-direction:column;min-height:0;padding:12px 12px 8px max(12px,env(safe-area-inset-left));border-right:1px solid var(--edge);background:linear-gradient(150deg,#2c1b17,#181211 62%);box-shadow:12px 0 28px #10090755}.transcript h2{font-size:1.02rem;margin:0 0 7px;color:var(--gold);font-family:Georgia,"Batang",serif}.log{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;padding:2px 5px 5px 0;scrollbar-color:#99775a transparent}.line{max-width:93%;background:#34261e;border:1px solid #77563877;border-radius:2px 11px 11px;padding:8px 10px;margin:5px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}.line strong{display:block;color:var(--gold);font-size:.75rem;margin-bottom:2px}.line.player{margin-left:auto;background:#28302c;border-color:#556d5c;border-radius:11px 2px 11px 11px}.line.player strong{color:#badda9}
@@ -36,8 +36,27 @@ dialog{width:min(530px,calc(100% - 24px));max-height:calc(100dvh - 26px);overflo
 .cam-osd,.cam-sim{color:#f2dfbd;text-shadow:0 1px 3px #160c06}
 .cam-label{background:#1e140fdf;border:1px solid #8a6949}
 @media(orientation:landscape) and (max-height:475px){.cctv-monitor{width:min(100%,80dvh);max-height:none}}
+/* Prologue ticket and investigation tabs */
+:root{--ticket:#211710;--ticket-line:#5e4635;--warm:#f2c98f}
+body{background:#100c0a}.shell{background:#130e0b;padding:clamp(8px,1.65vw,24px);display:grid;gap:0}
+.top{flex-direction:column;align-items:stretch;justify-content:start;background:none;gap:clamp(6px,1.05vw,14px);padding:0;border:0;min-width:0}
+.film-ticket{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:stretch;border:1px solid var(--ticket-line);border-radius:clamp(8px,1.1vw,14px);background:linear-gradient(100deg,#261b14,#211710 70%,#201611);min-height:clamp(50px,6vw,83px)}
+.ticket-main{display:flex;align-items:center;flex-wrap:wrap;align-content:center;gap:6px clamp(10px,1.55vw,24px);padding:7px clamp(10px,2.1vw,27px);min-width:0}.ticket-badge{color:var(--warm);border:1px solid currentColor;padding:4px 8px;border-radius:4px;font:700 clamp(.57rem,.98vw,.8rem)/1.1 ui-monospace,monospace;letter-spacing:.16em;white-space:nowrap}
+.ticket-main h1{margin:0;white-space:nowrap;color:#f5e9d5;font-size:clamp(1.19rem,3vw,2.6rem);font-weight:650;letter-spacing:-.04em;line-height:1.13}.ticket-setting{color:#c0a58d;white-space:nowrap;font-size:clamp(.66rem,1.25vw,.94rem)}
+.ticket-tear{position:relative;width:2px;margin-block:8px;background:repeating-linear-gradient(180deg,transparent 0 5px,#7c5f4e 5px 11px)}.ticket-tear::before,.ticket-tear::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:clamp(9px,1.42vw,17px);height:clamp(9px,1.42vw,17px);background:#130e0b;border:1px solid var(--ticket-line);border-radius:50%;z-index:2}.ticket-tear::before{top:-15px}.ticket-tear::after{bottom:-15px}
+.ticket-stamp{display:grid;place-items:center;padding:5px clamp(14px,3.05vw,42px)}.ticket-stamp button{transform:rotate(-4deg);color:var(--warm);border:2px solid currentColor;white-space:nowrap;border-radius:5px;background:#21160f;letter-spacing:.13em;font-weight:700;font-size:clamp(.69rem,1.42vw,1.06rem);padding:5px clamp(8px,1.5vw,17px)}.ticket-stamp button:hover{background:var(--warm);color:#291a10}
+.case-tabs.tools{justify-content:flex-start;align-items:flex-end;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px;min-width:0}.case-tabs::-webkit-scrollbar{display:none}.case-tabs button{display:inline-flex;gap:6px;align-items:center;justify-content:center;flex:0 0 auto;border:1px solid var(--ticket-line);border-bottom:0;border-radius:9px 9px 0 0;padding:5px clamp(7px,1.25vw,16px);min-height:clamp(32px,4vw,52px);font-weight:600;font-size:clamp(.72rem,1.29vw,1.03rem);background:#241910;color:#d6bda5}.case-tabs button:hover,.case-tabs button:focus-visible{color:#ffe9ca;background:#352317}.case-tabs .scene-tab{background:#2b1d14;color:#f9e7cc;border-color:#8a6448}.case-tabs svg,#chat button svg,#back-to-seats svg{width:1.13em;height:1.13em;flex:none}.evidence-badge{min-width:1.36em;padding:1px 4px;background:var(--warm);color:#342218;border-radius:99px;font-size:.81em;text-align:center}.evidence-badge:empty{display:none}
+.stage{border:1px solid var(--ticket-line);border-radius:0 8px 8px 8px;background:#261810}.transcript{background:linear-gradient(155deg,#281b14,#1c1511 70%);box-shadow:none}.line{border-color:#5b4333;background:#2a1e16}.line.player{background:#203633;border-color:#395a54}.composer{border-top:0;background:none;padding:clamp(6px,1.2vw,13px) 0 0}.input{gap:9px}.input input{border-color:var(--ticket-line);background:#211711}.input button{display:flex;align-items:center;gap:6px;padding-inline:clamp(10px,1.9vw,24px);background:var(--warm)}.scene #back-to-seats{display:flex;align-items:center;gap:5px;white-space:nowrap}
+@media(orientation:landscape) and (max-height:510px){.shell{padding:7px 10px}.top{gap:5px}.film-ticket{min-height:38px}.ticket-main{padding:3px 10px}.ticket-main h1{font-size:1.24rem}.ticket-tear::before{top:-13px}.ticket-tear::after{bottom:-13px}.case-tabs button{min-height:30px;padding:3px 9px;border-radius:6px 6px 0 0}.composer{padding-top:5px}.quick{padding-top:4px}}
+@media(max-width:490px) and (orientation:portrait){.ticket-main{column-gap:8px}.ticket-setting{display:none}.case-tabs.tools{flex-basis:auto;gap:3px}.case-tabs button{padding-inline:5px;gap:3px;font-size:.67rem}.case-tabs svg{width:.95em;height:.95em}.ticket-stamp{padding-inline:10px}.ticket-stamp button{padding:5px 7px}.ticket-tear::before{top:-13px}.ticket-tear::after{bottom:-13px}}
 </style></head><body><main class="shell" id="game" data-mode="auditorium">
-<header class="top"><div><div class="tag">CASE 01 / 폐관 직후</div><h1>마지막 상영</h1></div><nav class="tools" aria-label="수사 도구"><button type="button" data-open="case">사건 개요</button><button type="button" data-open="notes-panel">수사 노트</button><button type="button" data-open="cctv-panel">CCTV 확인</button><button type="button" data-open="records-panel">증거 <span id="count"></span></button><button type="button" class="primary" data-open="report-panel">수사 보고</button></nav></header>
+<header class="top">
+<div class="film-ticket">
+  <div class="ticket-main"><span class="ticket-badge">PROLOGUE</span><h1>마지막 상영</h1><span class="ticket-setting">폐관 직후</span></div>
+  <div class="ticket-tear" aria-hidden="true"></div><div class="ticket-stamp"><button type="button" data-open="report-panel" aria-label="수사 보고">수사 보고</button></div>
+</div>
+<nav class="tools case-tabs" aria-label="수사 도구"><button type="button" id="scene-tab" class="scene-tab" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 3z"/><path d="M8 9h8M8 12h5"/></svg><span id="scene-tab-label">객석</span></button><button type="button" data-open="case"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg><span>사건 개요</span></button><button type="button" data-open="notes-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM3 7h4m-4 5h4m-4 5h4m3-9h6m-6 4h6"/></svg><span>수사 노트</span></button><button type="button" data-open="cctv-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8m-4-3v3m-3-12 5 2.5L9 14z"/></svg><span>CCTV 확인</span></button><button type="button" data-open="records-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 12h18"/></svg><span>증거</span><span id="count" class="evidence-badge"></span></button></nav>
+</header>
 <div class="stage">
 <section class="transcript" aria-labelledby="interview"><h2 id="interview" tabindex="-1">심문 기록</h2><div id="log" class="log" role="log" aria-label="현재 심문 기록" aria-live="polite"></div></section>
 <section class="scene" id="scene" aria-label="영화관 객석">
@@ -48,11 +67,11 @@ dialog{width:min(530px,calc(100% - 24px));max-height:calc(100dvh - 26px);overflo
   <div class="scene-shade" aria-hidden="true"></div>
   <div class="scene-head tag">21:13 이후 · 영화관</div>
   <p id="role" class="role"></p>
-  <button id="back-to-seats" type="button" aria-label="객석으로 돌아가 다른 용의자 선택">‹ 객석으로</button>
+  <button id="back-to-seats" type="button" aria-label="객석으로 돌아가 다른 용의자 선택"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 12h13m-8-5-5 5 5 5"/></svg><span>객석으로</span></button>
 </section>
 </div>
-<div class="composer"><form id="chat" class="input"><label class="sr" for="question">심문 질문</label><input type="text" id="question" maxlength="180" autocomplete="off" enterkeyhint="send" placeholder="용의자에게 질문하세요" required><button class="primary" type="submit">전송</button></form><div id="quick" class="row quick" aria-label="질문 예시"></div><div class="opening-note" id="opening-note"><strong>심문할 인물을 고르세요</strong><span>마지막 상영 직전, 영사실에서 16mm 원본 필름이 사라졌습니다.</span></div></div>
-<dialog id="case" aria-labelledby="case-title"><div class="dialog-head"><h2 id="case-title">사건 개요</h2><button type="button" data-close>닫기</button></div><p class="case-text">폐관을 앞둔 작은 영화관. 마지막 상영 직전, 영사실에서 16mm 원본 필름이 사라졌다. 21:05에는 있었고 21:13에는 사라졌다. 그사이 로비에서는 한 직원의 목소리가 방송됐다.</p><p class="muted">용의자의 말에서 확인할 곳을 찾아보세요. 직접 조사한 기록만 증거함에 남아요.</p><p class="muted">규칙 기반 대화 · 진행은 이 브라우저에 저장됩니다.</p><button type="button" id="check-duty">당직 기록 확인</button> <button id="reset" type="button">처음부터</button></dialog>
+<div class="composer"><form id="chat" class="input"><label class="sr" for="question">심문 질문</label><input type="text" id="question" maxlength="180" autocomplete="off" enterkeyhint="send" placeholder="용의자에게 질문하세요" required><button class="primary" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m22 3-20 8 8 3 3 8 9-19zm0 0L10 14"/></svg><span>전송</span></button></form><div id="quick" class="row quick" aria-label="질문 예시"></div><div class="opening-note" id="opening-note"><strong>심문할 인물을 고르세요</strong><span>마지막 상영 직전, 영사실에서 16mm 원본 필름이 사라졌습니다.</span></div></div>
+<dialog id="case" aria-labelledby="case-title"><div class="dialog-head"><h2 id="case-title">프롤로그 · 사건 개요</h2><button type="button" data-close>닫기</button></div><p class="case-text">폐관을 앞둔 작은 영화관. 마지막 상영 직전, 영사실에서 16mm 원본 필름이 사라졌다. 21:05에는 있었고 21:13에는 사라졌다. 그사이 로비에서는 한 직원의 목소리가 방송됐다.</p><p class="muted">용의자의 말에서 확인할 곳을 찾아보세요. 직접 조사한 기록만 증거함에 남아요.</p><p class="muted">규칙 기반 대화 · 진행은 이 브라우저에 저장됩니다.</p><button type="button" id="check-duty">당직 기록 확인</button> <button id="reset" type="button">처음부터</button></dialog>
 <dialog id="cctv-panel" aria-labelledby="cctv-title">
 <div class="dialog-head"><h2 id="cctv-title">CCTV 확인</h2><button type="button" data-close>닫기</button></div>
 <p id="cctv-locked" class="muted">아직 확인할 카메라를 찾지 못했어요. 용의자에게 영사실 주변 상황을 물어보세요.</p>
@@ -77,7 +96,7 @@ dialog{width:min(530px,calc(100% - 24px));max-height:calc(100dvh - 26px);overflo
 'use strict';
 const people={seo:{name:'한서진',role:'상영 진행 담당',first:'9시 10분에 제 안내방송 들으셨죠? 저는 로비에 있었어요.'},yun:{name:'강유나',role:'감독',first:'쉬는 시간에도 상영관에 있었어요.'},do:{name:'박도윤',role:'영사기사',first:'뒷문에서 짐을 받고 있었습니다.'}};
 const evidence={time:{title:'01. 영사실 당직 기록',body:'21:05 · 당직자가 선반 위의 원본 릴을 확인했다. 사진에도 릴과 케이스 라벨이 남아 있다.\n21:13 · 당직자가 다시 확인했을 때 릴은 없었다.'},cam:{title:'02. 영사실 복도 CCTV',body:'복도 카메라는 영사실 유일한 출입문을 온전히 비춘다.\n21:08 · 한서진이 회색 장비 카트를 끌고 들어갔다.\n21:11 · 한서진이 같은 카트를 끌고 나왔다.\n21:05 이후 21:13 전까지 이 문을 통과한 다른 사람은 없다.'},pa:{title:'03. 로비 방송 제어 기록',body:'파일: closing_2110.wav\n20:40 · 한서진 계정으로 등록.\n21:10 · 예약 재생 완료. 생방송이 아닌 녹음 파일이다. CCTV와 방송 장비의 기준 시각은 같다.'},call:{title:'04. 강유나 휴대전화 통화 내역',body:'21:06–21:12 · 개인 통화. 통화 시각은 확인되지만 기록에 장소는 남지 않는다.'},cargo:{title:'05. 뒷문 인수 기록',body:'21:06–21:12 · 박도윤이 뒷문에서 장비를 인수했다. 기사와 박도윤의 서명이 함께 남아 있다.'},cart:{title:'06. 회색 장비 카트 수색',body:'카트 안쪽 천 주머니에서 사라진 원본 릴을 발견했다. 릴의 라벨 번호는 당직 사진에 찍힌 번호와 일치한다.'}};
-const fresh=()=>({who:'seo',seen:[],active:'',chat:{seo:[],yun:[],do:[]},notes:{seo:[],yun:[],do:[]},cctvAccess:false,cctvMarks:[],done:false});
+const fresh=()=>({who:'seo',seen:[],active:'',chat:{seo:[],yun:[],do:[]},notes:{seo:[],yun:[],do:[]},cctvAccess:false,cctvMarks:[],reportProof:[],done:false});
 const key='last-screening-case-01-v1';
 let selected=null;
 let st=fresh();try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&people[saved.who]&&Array.isArray(saved.seen)&&Object.keys(people).every(id=>Array.isArray(saved.chat?.[id])))st={...fresh(),...saved,seen:saved.seen.filter(id=>Object.hasOwn(evidence,id)),notes:Object.fromEntries(Object.keys(people).map(id=>[id,Array.isArray(saved.notes?.[id])?saved.notes[id]:[]]))};}catch(e){}
@@ -105,7 +124,6 @@ function drawQuick(){
  if(selected==='seo'&&st.seen.includes('cam'))qs.push('영상에 나오는 카트에는 뭐가 있었나요?');
  $('quick').replaceChildren(...qs.map(q=>button(q,()=>ask(q))));
 }
-const won='사건 해결 · 마지막 상영\n한서진만 필름이 사라진 시간에 영사실을 드나들었다. 21:10 방송은 예약 녹음이어서 로비에 있었다는 알리바이가 되지 않는다. 이후 수색에서 원본 릴이 카트에서 발견됐다.';
 function reply(who,q,seen){
  const has=k=>seen.includes(k);const cam=/cctv|카메라|영상|출입|복도|들어갔|영사실/i.test(q),pa=/방송|녹음|재생|목소리|생방송|마이크/.test(q),cart=/카트|수레|장비|짐|가방/.test(q),where=/어디|알리바이|있었|그때|21[:시]|9[:시]|누구랑|누구와/.test(q);
  if(who==='seo'){
@@ -148,6 +166,7 @@ const fullCastAlt='영화관 앞줄에 앉은 진행 담당 한서진, 감독 �
 function showSeats(restoreFocus=false){
  const old=selected; selected=null;
  $('game').dataset.mode='auditorium';
+ $('scene-tab-label').textContent='객석';
  $('scene').setAttribute('aria-label','영화관 객석');
  $('cast-art').alt=fullCastAlt;
  $('log').replaceChildren();
@@ -158,6 +177,7 @@ function selectPerson(id){
  $('scene').style.setProperty('--focus-x',focusX[id]);
  $('scene').setAttribute('aria-label','영화관 심문 장면');
  $('game').dataset.mode='interview';
+ $('scene-tab-label').textContent='심문 · '+people[id].name;
  drawChat();drawQuick();$('interview').focus({preventScroll:true});
 }
 function drawChat(){
@@ -275,8 +295,24 @@ function saveNote(e){
  else {noteId=crypto.randomUUID?.()??String(Date.now());st.notes[noteWho].unshift({id:noteId,quote:'',text,time:validTime(t)?t:''});}
  save();drawNotes();$('note-status').textContent='저장했어요.';
 }
-function solve(who,proof){if(proof.length<2)return '지목의 근거가 부족해요. 발견한 증거 두 가지 이상을 첨부해 주세요.';if(who!=='seo')return '제출한 기록만으로는 이 사람을 범인으로 볼 근거가 맞물리지 않아요.';if(!(proof.includes('cam')&&(proof.includes('pa')||proof.includes('cart'))))return '이 제출한 기록만으로는 이 사람을 범인으로 볼 근거가 맞물리지 않아요.';return won;}
-function drawResult(msg=st.done?won:''){const p=$('result');p.textContent=msg;p.classList.toggle('success',st.done);if(st.done)$('suspect').value='seo';$('verdict').disabled=st.done;}
+const endingTitle='사건 해결 · 마지막 상영';
+const endingLines={
+ cam:'필름이 사라진 시간대에 한서진만 영사실을 드나든 사실을 확인했다.',
+ pa:'21:10 안내방송은 예약 녹음이었다. 방송에서 목소리를 들은 것은 한서진이 그때 로비에 있었다는 증거가 아니다.',
+ cart:'한서진이 끌고 나온 카트에서 원본 릴을 발견했다. 릴의 라벨 번호도 당직 기록과 일치했다.'
+};
+const reportKeys=['cam','pa','cart'];
+function endingFor(proof){
+ const submitted=Array.isArray(proof)?proof:[];
+ return [endingTitle,endingLines.cam,...reportKeys.slice(1).filter(id=>submitted.includes(id)).map(id=>endingLines[id])].join('\n');
+}
+function solve(who,proof){
+ const evidenceIds=[...new Set(proof)].filter(id=>Object.hasOwn(evidence,id));
+ if(evidenceIds.length<2)return {ok:false,msg:'지목의 근거가 부족해요. 발견한 증거 두 가지 이상을 첨부해 주세요.'};
+ if(who!=='seo'||!evidenceIds.includes('cam')||!(evidenceIds.includes('pa')||evidenceIds.includes('cart')))return {ok:false,msg:'제출한 기록만으로는 이 사람을 범인으로 볼 근거가 맞물리지 않아요.'};
+ return {ok:true,proof:reportKeys.filter(id=>evidenceIds.includes(id))};
+}
+function drawResult(msg=st.done?endingFor(st.reportProof):''){const p=$('result');p.textContent=msg;p.classList.toggle('success',st.done);if(st.done)$('suspect').value='seo';$('verdict').disabled=st.done;}
 for(const [id,item] of Object.entries(people)){
  const b=button('',()=>selectPerson(id));b.dataset.id=id;b.setAttribute('aria-label',item.name+' 심문');
  const badge=document.createElement('span');badge.className='seat-label';
@@ -287,6 +323,7 @@ for(const [id,item] of Object.entries(people)){
  const tab=button(item.name,()=>openNotes(id));tab.dataset.id=id;$('note-people').append(tab);
 }
 $('back-to-seats').addEventListener('click',()=>showSeats(true));
+$('scene-tab').addEventListener('click',()=>{if(selected)$('interview').focus({preventScroll:true});else $('people').querySelector('button')?.focus({preventScroll:true});});
 for(const [i,time] of camTimes.entries()){
  $('cam-time').add(new Option(time,time));
  const b=button(time,()=>setCam(i));b.dataset.time=time;$('cam-grid').append(b);
@@ -305,7 +342,7 @@ $('note-delete').addEventListener('click',()=>{
  if(!noteId||!confirm('이 메모를 지울까요?'))return;st.notes[noteWho]=st.notes[noteWho].filter(n=>n.id!==noteId);noteId=null;save();drawNotes();$('note-status').textContent='메모를 지웠어요.';
 });
 $('chat').addEventListener('submit',e=>{e.preventDefault();ask($('question').value);$('question').value='';});
-$('report').addEventListener('submit',e=>{e.preventDefault();if(st.done)return;const proof=Array.from($('proof').querySelectorAll('input:checked'),c=>c.value);const msg=solve($('suspect').value,proof);st.done=msg===won;save();drawResult(msg);});
+$('report').addEventListener('submit',e=>{e.preventDefault();if(st.done)return;const proof=Array.from($('proof').querySelectorAll('input:checked'),c=>c.value);const verdict=solve($('suspect').value,proof.filter(id=>st.seen.includes(id)));if(verdict.ok){st.done=true;st.reportProof=verdict.proof;save();drawResult();}else drawResult(verdict.msg);});
 $('reset').addEventListener('click',()=>{if((st.seen.length||Object.values(st.chat).some(x=>x.length)||Object.values(st.notes).some(x=>x.length))&&!confirm('수사 진행과 노트를 지우고 처음부터 시작할까요?'))return;st=fresh();camIndex=0;$('report').reset();$('chat').reset();save();showSeats();drawEvidence();drawResult();$('case').close();});
 for(const trigger of document.querySelectorAll('[data-open]'))trigger.addEventListener('click',()=>{if(trigger.dataset.open==='notes-panel')openNotes();else if(trigger.dataset.open==='cctv-panel')openCctv();else if(!$(trigger.dataset.open).open)$(trigger.dataset.open).showModal();});
 for(const id of ['records-panel','notes-panel','cctv-panel'])$(id).addEventListener('close',()=>{if(selected)drawChat();});
