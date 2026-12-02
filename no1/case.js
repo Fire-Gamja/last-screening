@@ -257,25 +257,15 @@ function reviewHits(reason,items){
  }
  return hits;
 }
-function fallbackReview(reason){
- const lines=reason.match(/[^.!?。！？\n]+[.!?。！？]?/g)??[];
- const tests={
-  lobby:[/CCTV|영상|카메라|화면/i,/로비|데스크|접수대/,/비어|아무도\s*(?:없|안)|없었|안\s*(?:보|찍)|보이지\s*않/],
-  schedule:[/방송|안내|멘트/,/미리.{0,12}녹음|녹음.{0,8}(?:파일|재생|이었다|이었)|예약.{0,9}재생|자동.{0,4}재생|실시간.{0,8}아니/],
-  mic:[/녹취|무선\s*마이크|녹음/,/전시실|현장|민서연|민\s*기획자/,/부르|불렀|목소리|현장.{0,5}있었|전시실.{0,6}있었/]
- };
- return Object.entries(tests).flatMap(([id,checks])=>{
-  const q=lines.map(x=>x.trim()).find(x=>checks.every(re=>re.test(x))&&!/(?:녹취|녹음|목소리).{0,8}(?:안\s*남|없었|안\s*들)|(?:예약|자동)\s*재생.{0,4}(?:이\s*아니|이\s*아님)/.test(x));
-  return q?[{id,quote:q}]:[];
- });
-}
-function showPostReport(wait=false){
+let reviewing=null;
+function showPostReport(){
+ const wait=reviewing===st;
  const host=$('result');
  host.querySelector('.review-summary')?.remove();
  const panel=el('section','','review-summary');panel.setAttribute('aria-label','내 추리 돌아보기');
  panel.append(el('h4','내 추리 돌아보기'));
  const reason=st.report.reason.trim();
- const hits=st.review??fallbackReview(reason);
+ const hits=st.review??[];
  if(reason){const statement=el('details');statement.append(el('summary','내가 제출한 수사 보고'),el('blockquote',reason));panel.append(statement);}
  if(wait){const progress=el('p','작성한 추리에서 맞힌 부분을 확인 중이에요.');progress.setAttribute('role','status');panel.append(progress);}
  panel.append(el('h5','맞게 짚은 부분'));
@@ -283,7 +273,7 @@ function showPostReport(wait=false){
   const ul=el('ul');
   for(const {id,quote} of hits){const row=el('li');row.append(el('strong',reviewFacts[id].label),el('blockquote',quote));ul.append(row);}
   panel.append(ul);
- }else if(!wait)panel.append(el('p',reason?'제출문에서 핵심 단서를 정확히 설명한 구절은 확인하지 못했어요. 이 결과는 체포 결과에 영향을 주지 않아요.':'이 사건에 저장된 수사 보고 문장이 없어요.'));
+ }else if(!wait)panel.append(el('p',!reason?'이 사건에 저장된 수사 보고 문장이 없어요.':st.review===null?'이번에는 작성한 추리의 의미를 확인하지 못했어요. 놓친 증거는 아래에서 확인할 수 있어요.':'제출문에서 사건 기록과 일치하는 핵심 구절을 확인하지 못했어요. 이 결과는 체포 판정에 영향을 주지 않아요.'));
  for(const [title,keys] of [['놓친 핵심 증거',reportProof],['추가로 찾을 수 있던 증거',['docs','gate','audit']]]){
   const remaining=keys.filter(k=>!st.seen.includes(k));
   if(!remaining.length&&title!=='놓친 핵심 증거')continue;
@@ -297,7 +287,7 @@ function showPostReport(wait=false){
 }
 async function enrichReview(snapshot){
  const reason=snapshot.report.reason.trim();if(reason.length<4)return;
- showPostReport(true);
+ reviewing=snapshot;showPostReport();
  try{
   const response=await fetch(reviewEndpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({report:reason}),signal:AbortSignal.timeout(10500),referrerPolicy:'no-referrer'});
   if(response.ok){
@@ -305,7 +295,7 @@ async function enrichReview(snapshot){
    if(snapshot===st&&Array.isArray(data.hits)){const hits=reviewHits(reason,data.hits);snapshot.review=hits;save();}
   }
  }catch{}
- finally{if(snapshot===st&&filePage==='report')showPostReport();}
+ finally{if(reviewing===snapshot)reviewing=null;if(snapshot===st&&filePage==='report')showPostReport();}
 }
 
 function drawReportReferences(){
