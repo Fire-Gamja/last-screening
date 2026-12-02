@@ -76,3 +76,50 @@
 .cam-change{animation:cam-dissolve .22s ease-out}
 @keyframes cam-dissolve{from{opacity:.64}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.cam-change{animation:none}}
+
+/* Prologue layout contract: bounded transcript, one unbroken room, stationary composer. */
+#case-game,#stage,#transcript,#log{min-width:0}
+#case-game{min-height:0}
+#stage,#stage:has(#transcript:not([hidden])){isolation:isolate;overflow:hidden}
+#transcript{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;box-sizing:border-box;overflow:hidden}
+#log{height:100%;min-height:0;max-height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;overflow-anchor:none;scrollbar-gutter:stable;padding-right:6px}
+#composer,.foot,.tabs{flex:none}
+.suspect-picture{container-type:size;background:#20140f}
+.suspect-picture::before{content:"";position:absolute;inset:-12px;background:linear-gradient(90deg,#170c08b0,#21130c52,#170c08b0),url("lounge-cast.webp") center/cover no-repeat;filter:blur(13px);opacity:.72;pointer-events:none}
+.cast-frame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;width:min(100cqw,150cqh);aspect-ratio:3/2;isolation:isolate}
+#cast-world{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill;transform-origin:center;transform:translate(0,0) scale(1);transition:transform .57s cubic-bezier(.22,.7,.24,1)}
+#stage[data-mode=interview] #cast-world{transform:translate(var(--pan-x,0%),var(--pan-y,0%)) scale(2.36)}
+#people{display:block;position:absolute;inset:0}
+#people button{position:absolute;top:var(--seat-y);left:var(--seat-x);width:var(--seat-w);height:var(--seat-h);transform:translateX(-50%);border-radius:48% 48% 7px 7px;justify-content:end;padding:1px 1px 4%;transition:background .18s}
+#people button:hover,#people button:focus-visible{background:linear-gradient(transparent 42%,#54332274)}
+#people .seat{font-size:clamp(.62rem,1.35cqw,1.03rem);padding:3px 6px}
+#people .seat small{font-size:.83em;white-space:nowrap}
+.intro-actions{justify-content:flex-end}
+@media(prefers-reduced-motion:reduce){#cast-world{transition:none}}
+
+/* The figure, not the camera, moves from the sofa into the foreground. */
+#stage[data-mode=interview] #cast-world{transform:translate(0,0) scale(1.028);filter:brightness(.55) saturate(.84)}
+#cast-world{transition:transform .55s ease,filter .48s ease}
+.actor-layer,.actor-motion{position:absolute;inset:0;pointer-events:none}
+.actor-layer{z-index:1;visibility:hidden}
+#stage[data-actor=entering] .actor-layer,#stage[data-actor=ready] .actor-layer,#stage[data-actor=leaving] .actor-layer{visibility:visible}
+#actor-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;clip-path:var(--actor-clip);transform-origin:var(--actor-origin,center);transform:translate(0,0) scale(1);transition:transform .57s cubic-bezier(.22,.67,.27,1);filter:brightness(.98)}
+#stage[data-actor=ready] #actor-art{transform:translate(var(--actor-x,0%),var(--actor-y,0%)) scale(2.05)}
+#stage[data-mode=interview] #actor-art{object-fit:fill}
+#stage[data-reaction=talk] .actor-motion{animation:actorTalk .7s ease-in-out}
+#stage[data-reaction=quiet] .actor-motion{animation:actorQuiet .9s ease-in-out}
+#stage[data-reaction=point] .actor-motion{animation:actorPoint .8s ease-in-out}
+#stage[data-reaction=present] .actor-motion{animation:actorPresent .82s ease-in-out}
+#stage[data-reaction=hesitate] .actor-motion{animation:actorHesitate .94s ease-in-out}
+@keyframes actorTalk{36%{transform:translateY(-1.5%)}}
+@keyframes actorQuiet{37%{transform:translateY(2.5%) rotate(-1.8deg)}}
+@keyframes actorPoint{37%{transform:translate(2.75%,-1%) rotate(1.7deg)}}
+@keyframes actorPresent{38%{transform:translateY(-1.8%) scale(1.045)}}
+@keyframes actorHesitate{22%{transform:translate(-2%,2%) scale(.965)}55%{transform:translate(-1%,2%) scale(.98)}}
+.reaction{position:absolute;z-index:3;bottom:44px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;margin:0;padding:4px 8px;border-radius:5px;background:#1a100de9;color:#f4d8ad;font-size:.8rem;text-align:center}
+.reaction-prop{position:absolute;z-index:3;top:57%;left:66%;padding:8px 12px;color:#3a2417;background:#d9bb8a;border:1px solid #794c27;border-radius:4px;font:700 .72rem ui-monospace,monospace;box-shadow:0 8px 14px #0e0907bb;transform:rotate(-7deg);animation:propPresent .6s ease-out}
+@keyframes propPresent{from{transform:translate(-20px,12px) scale(.65) rotate(7deg);opacity:.25}}
+@media(prefers-reduced-motion:reduce){#actor-art,#cast-world{transition:none}.actor-motion,.reaction-prop{animation:none!important}}
+#stage[data-mode=interview] #cast-world{filter:brightness(.40) saturate(.78)}
+#actor-art[data-row=standing]{mask-image:linear-gradient(#000 28%,transparent 36%)}
+#actor-art[data-row=seated]{mask-image:linear-gradient(#000 80%,transparent 100%)}
