@@ -212,9 +212,10 @@ function bubble(id,answer,leads=[]){
  n.append(row)}
  return n;
 }
+const openingReactions={"min":"아직 상황이 믿기지 않네요. 무슨 일로 부르셨어요?","han":"윤 선생님이 정말 돌아가신 겁니까? 아직 실감이 안 납니다.","ji":"잠깐만요. 숨 좀 고를게요. 아직도 믿기지가 않아요.","bak":"다들 많이 놀랐습니다. 물어보실 게 있으면 말씀하시죠.","oh":"이게 정말 단순한 사고가 아니라는 말씀이세요?","jeong":"저, 여기 앉으면 되나요? 손이 좀 떨려서요."};
 function drawChat(follow=true){
  if(!selected)return;const log=$('log'),start=log.scrollTop,person=selected;
- log.replaceChildren(bubble(person,people[person].first));for(const entry of st.chat[person])log.append(bubble('you',entry.q),bubble(person,entry.answer,entry.leads));
+ log.replaceChildren(bubble(person,openingReactions[person]));for(const entry of st.chat[person])log.append(bubble('you',entry.q),bubble(person,entry.answer,entry.leads));
  if(follow){log.scrollTop=log.scrollHeight;requestAnimationFrame(()=>{if(selected===person)log.scrollTop=log.scrollHeight;});}else log.scrollTop=start;
 }
 function showNotes(id=selected||ids[0]){setNote(id);openDossier('notes');}

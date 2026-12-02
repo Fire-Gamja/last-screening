@@ -67,3 +67,12 @@ summary{cursor:pointer;color:var(--gold)}
 /* The chapter 02 scenery is one image; the interactive layer spans it rather than flowing beneath it. */
 .chapter-two #cast-world>#people{position:absolute;inset:0;overflow:visible;background:transparent}
 .chapter-two #cast-world>#people::after{content:none}
+
+
+/* Native panorama, no matte or duplicated photograph. The targets share its crop geometry. */
+.chapter-two .chapter-cast#cast-world{width:max(100%,234.4322cqh);height:auto;aspect-ratio:1920/819}
+.chapter-two .chapter-cast #cast-image{width:100%;height:100%;object-fit:fill;pointer-events:none}
+.chapter-two #cast-world>#people{z-index:3;pointer-events:none}
+.chapter-two #cast-world>#people button{pointer-events:auto;touch-action:manipulation}
+.chapter-two .interview-shot{background:#1a110c}
+.chapter-two #speaker-art{object-fit:contain;width:100%;height:100%;object-position:center center}

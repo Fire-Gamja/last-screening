@@ -17,6 +17,7 @@ const clipFrames=[
  ['22:12','윤다인과 서문호가 뒤이어 들어간다.']
 ];
 const preview='https://iqxpwzrzzjessxbnkabd.supabase.co/functions/v1/no02-live-dialogue';
+const interviewArt=(id,pose='idle')=>'interviews/'+id+'-'+pose+'.webp';
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(S))}catch{}};
 const has=k=>S.found.includes(k);
 const E=(tag,t,cls)=>{const h=document.createElement(tag);if(t!==undefined)h.textContent=t;if(cls)h.className=cls;return h};
@@ -32,7 +33,7 @@ function renderCover(){
  $('cover-title').textContent=victim?'한재욱':p?p.name:'죽은 뒤의 서명';
  $('cover-caption').textContent=victim?'전직 조감독':p?p.job:'특별 상영회 · 수사 기록';
  img.hidden=!victim&&!p;
- if(!img.hidden){img.src=victim?'victim.svg':'portrait-'+folderPerson+'.webp';img.alt=$('cover-title').textContent+'의 인물 사진';}
+ if(!img.hidden){img.src=victim?'victim-han.webp':interviewArt(folderPerson);img.alt=$('cover-title').textContent+'의 인물 사진';}
 }
 function open(id){
  if(!inFolder.has(id)){const d=$(id);if(!d.open)d.showModal();return d}
@@ -108,10 +109,11 @@ function matchedLeads(id,q,presented){
  return reveals.length?reveals:presented?lead.slice(0,1):[];
 }
 function bubble(who,text,opts=[]){const b=E('div',undefined,who==='나'?'bubble you':'bubble');b.append(E('strong',who),E('p',text),...opts);return b}
+const openingReactions={"lee":"한재욱 씨가 정말 돌아가신 건가요? …알겠습니다. 말씀하세요.","seo":"이런 자리에서 무슨 말부터 해야 할지 모르겠군요. 질문하시죠.","park":"이렇게 조용해지니까 이제야 실감이 나네요.","yoon":"제가 여기 앉으면 될까요? 아직 손이 떨려요.","choi":"제가 확실히 아는 것만 말씀드려도 되죠?","kang":"이런 자리는 익숙하지 않습니다. 편하게 물어보세요."};
 function logRender(){
  if(!active)return;
  const x=$('log'), actor=cast[active],h=S.history[active]||[];
- x.replaceChildren(bubble(actor.name,actor.first));
+ x.replaceChildren(bubble(actor.name,openingReactions[active]));
  for(const turn of h){
   const line=turn.presented?'증거 제시 · '+evidence[turn.presented]?.title+'\n'+turn.q:turn.q;
   const quote=B('수사 노트에 기록',ev=>{
@@ -140,7 +142,7 @@ async function ask(raw,presented){
  if(epoch!==generation)return;
  const narration=answer!==fallback&&links.length?answer+'\n\n'+fallback:answer;
  h.push({q,answer:narration,links,presented:presented||''});if(h.length>36)h.shift();save();
- loading=false;toggleComposer(true);if(id===active){logRender();prepQuestions()}
+ loading=false;toggleComposer(true);if(id===active){logRender();prepQuestions();showInterviewReaction(id,links.length||presented?'records':'idle')}
 }
 function toggleComposer(enabled){$('ask').querySelector('button').disabled=!enabled;$('interview-state').textContent=enabled?'':'진술 확인 중…'}
 let introTimer=0,introPaused=false;
@@ -153,9 +155,23 @@ function showSlide(){
 }
 function start(){clearTimeout(introTimer);S.began=true;save();$('camera-top').hidden=false;$('intro').hidden=true;$('case-game').hidden=false;foyer()}
 function foyer(){active='';$('stage').dataset.mode='lobby';$('seats').hidden=true;$('role').hidden=true;$('lobby-copy').hidden=false;$('cast-world').hidden=false;$('interview-view').hidden=true;$('transcript').hidden=true;$('composer').hidden=true;$('scene-location').textContent='22:37 · 극장 대기실';updateCounter();$('lobby-note').textContent=S.ending?'수사 보고에서 사건 결과를 다시 확인하세요.':'이야기를 듣고 단서를 확보한 뒤 같은 사람에게 다시 물어보세요.'}
+
+let portraitTicket=0;
+function showInterviewReaction(id,pose){
+ const ticket=++portraitTicket;
+ const current=$('speaker-art'),src=interviewArt(id,pose);
+ if(current.getAttribute('src')===src)return;
+ const preload=new Image();
+ preload.onload=()=>{
+  if(active!==id||ticket!==portraitTicket)return;
+  current.src=src;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)current.animate?.([{opacity:.6},{opacity:1}],{duration:240,easing:'ease-out'});
+ };
+ preload.src=src;
+}
 function interview(id){
+ ++portraitTicket;
  if(S.ending){showReport();return}active=id;$('stage').dataset.mode='interview';$('seats').hidden=false;$('role').hidden=false;$('lobby-copy').hidden=true;$('cast-world').hidden=true;$('interview-view').hidden=false;$('transcript').hidden=false;$('composer').hidden=false;
- $('speaker-art').src='portrait-'+id+'.webp';$('speaker-name').textContent=cast[id].name;$('speaker-role').textContent='· '+cast[id].job;
+ $('speaker-art').src=interviewArt(id);$('speaker-name').textContent=cast[id].name;$('speaker-role').textContent='· '+cast[id].job;
  $('scene-location').textContent='심문 · '+cast[id].name;logRender();prepQuestions();toggleComposer(!loading);$('interview-heading').focus({preventScroll:true});
 }
 function updateCounter(){$('count').textContent=String(S.found.length)}
@@ -268,7 +284,7 @@ function verdict(){
 }
 function scene(kind,id,title,body){
  const view=E('figure',undefined,'case-scene '+kind), cap=E('figcaption');
- if(id){ const image=E('img');image.src='portrait-'+id+'.webp';image.alt=cast[id].name;view.append(image); }
+ if(id){ const image=E('img');image.src=interviewArt(id);image.alt=cast[id].name;view.append(image); }
  if(kind==='escape')view.append(E('div',undefined,'escape-shadow'));
  cap.append(E('h3',title),E('p',body));view.append(cap);return view;
 }
@@ -312,9 +328,9 @@ function renderEnding(){
  if(S.ending.complete)acts.append(E('p','15년 전 · 한재욱이 되돌리려던 것은 사고만이 아니었다. 이세경은 현장에 없던 사람에게 책임을 돌렸다.'));
  t.append(acts,E('p',S.ending.complete?'살인 사건과 은폐된 사고 기록을 함께 해결했습니다.':'범인은 잡았지만, 15년 전 기록에는 아직 확인하지 못한 이야기가 남았습니다.'));appendReview(t,S.ending);t.append(B('처음부터 다시 시작',reset,'primary'));
 }
-const seats={seo:[33,33],park:[50,33],kang:[67,33],lee:[33,76],yoon:[50,76],choi:[67,76]};
+const seats={seo:[38.5,33],park:[50,33],kang:[61.1,33],lee:[37,76],yoon:[50,76],choi:[64,76]};
 for(const [id,entry] of Object.entries(cast)){
- const b=B('',()=>interview(id));b.style.setProperty('--seat-x',seats[id][0]+'%');b.style.setProperty('--seat-y',(seats[id][1]-21)+'%');b.style.setProperty('--seat-h','24%');b.style.setProperty('--seat-w','15%');b.setAttribute('aria-label',entry.name+' 심문');const label=E('span',undefined,'seat');label.append(E('strong',entry.name),E('small',entry.job));b.append(label);$('people').append(b);
+ const b=B('',()=>interview(id));b.style.setProperty('--seat-x',seats[id][0]+'%');const standing=seats[id][1]<50;b.style.setProperty('--seat-y',standing?'11%':'43%');b.style.setProperty('--seat-h',standing?'30%':'45%');b.style.setProperty('--seat-w','11.4%');b.setAttribute('aria-label',entry.name+' 심문');const label=E('span',undefined,'seat');label.append(E('strong',entry.name),E('small',entry.job));b.append(label);$('people').append(b);
  for(const sel of ['who','suspect-select']){const option=E('option',entry.name+' · '+entry.job);option.value=id;$(sel).append(option)}
 }
 function renderProfile(id=''){
@@ -323,11 +339,11 @@ function renderProfile(id=''){
  if(!id){
   t.replaceChildren();tabs.hidden=false;
   tabs.replaceChildren(...Object.entries(cast).map(([k,entry])=>{
-   const btn=B('',()=>renderProfile(k)),img=E('img'),label=E('span');img.src='portrait-'+k+'.webp';img.alt='';label.append(E('strong',entry.name),E('small',entry.job));btn.append(img,label);return btn;
+   const btn=B('',()=>renderProfile(k)),img=E('img'),label=E('span');img.src=interviewArt(k);img.alt='';label.append(E('strong',entry.name),E('small',entry.job));btn.append(img,label);return btn;
   }));return;
  }
  const actor=cast[id],article=E('article',undefined,'profile-card'),img=E('img'),bio=E('div');
- img.src='portrait-'+id+'.webp';img.alt=actor.name+' 신상 사진';
+ img.src=interviewArt(id);img.alt=actor.name+' 신상 사진';
  bio.append(E('p','극장 출입 명부 · 용의자','label'),E('h3',actor.name),E('p',actor.job+' · '+actor.age+'세'),E('p',actor.public));
  article.append(img,bio);tabs.hidden=true;
  t.replaceChildren(B('← 용의자 목록',()=>renderProfile()),article);
@@ -370,9 +386,9 @@ function showCut(){
  const suspect=cast[chosen],scene=$('verdict-scene'),art=$('film-art'),list=$('film-summary'),walker=$('film-passersby');
  const meta=[
   ['detective','최종 지목','범인은 바로 '+suspect.name+'!','탐정이 응접실에 모인 사람들 앞에서 용의자를 지목한다.','../no1/detective-verdict.webp','용의자를 지목하는 탐정',2800],
-  ['report','탐정의 수사 보고',suspect.name,'탐정은 자신이 찾은 단서를 설명한다.','portrait-'+chosen+'.webp',suspect.name+'의 얼굴',6500],
-  ['arrest','체포','지목한 용의자가 체포됐다.','극장 안의 소란이 멎는다.','portrait-'+chosen+'.webp',suspect.name+'의 얼굴',3000],
-  caught?['jail','사건 해결','죽은 뒤의 서명','그날 밤의 거짓말은 끝났다.','portrait-'+chosen+'.webp','철장 안의 범인',4400]:['escape','오체포','그날 밤, 진범은 떠났다.','다른 사람이 체포되는 동안, 진범은 웃으며 극장 밖으로 걸어 나갔다.','','',4600]
+  ['report','탐정의 수사 보고',suspect.name,'탐정은 자신이 찾은 단서를 설명한다.',interviewArt(chosen),suspect.name+'의 얼굴',6500],
+  ['arrest','체포','지목한 용의자가 체포됐다.','극장 안의 소란이 멎는다.',interviewArt(chosen),suspect.name+'의 얼굴',3000],
+  caught?['jail','사건 해결','죽은 뒤의 서명','그날 밤의 거짓말은 끝났다.',interviewArt(chosen),'철장 안의 범인',4400]:['escape','오체포','그날 밤, 진범은 떠났다.','다른 사람이 체포되는 동안, 진범은 웃으며 극장 밖으로 걸어 나갔다.','','',4600]
  ][cut];
  const [shot,kicker,title,line,src,alt,time]=meta;
  scene.dataset.shot='';void scene.offsetWidth;scene.dataset.shot=shot;
