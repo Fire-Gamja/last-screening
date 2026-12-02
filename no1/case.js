@@ -331,14 +331,13 @@ function drawEnding(focus=false){
   const item=el('li');item.append(el('strong',title),el('p',body));recap.append(item);
  }
  $('result').replaceChildren(heading,el('p','범인은 민서연. 로비에서 직접 안내했다는 말은 알리바이가 될 수 없었다. 사건을 다시 맞춰 보니 그녀가 전시실에 있었다는 사실이 드러났다.'),recap,el('p',st.finalDocs?'감정서 사본은 두 사람이 왜 전시실에서 만나려 했는지도 설명한다. 윤태오가 발견한 계약서의 불일치를 그녀는 다음 날까지 숨기려 했다.':'그녀는 영상이 없는 90초라면 목격자도 없을 거라고 믿었다. 하지만 목소리는 남아 있었다.'));
+ $('result').append(btn('지목 장면 다시 보기',()=>playVerdictFilm(st.failed||st.report.person||'min',st.done)));
  showPostReport();
  if(focus&&dossier.open&&filePage==='report'){$('dossier-page').scrollTop=0;heading.focus({preventScroll:true});}
 }
 
 let armed=null;
-function dismissArrest(){
- armed=null;$('arrest-confirm').hidden=true;
-}
+function dismissArrest(){armed=null;}
 function clearReportGuidance(){$('report-feedback').textContent='';}
 function drawFailure(focus=false){
  dismissArrest();clearReportGuidance();$('verdict').hidden=true;$('failed-lobby').hidden=false;
@@ -371,16 +370,15 @@ function requestArrest(){
  const draft=reportDraft();
  if(!draft)return;
  armed=draft;
- $('arrest-description').textContent='지목한 용의자: '+people[draft.person].name+'. 체포를 확정하시겠어요? 잘못 지목하면 이 사건을 처음부터 다시 수사해야 합니다.';
- $('arrest-confirm').hidden=false;$('arrest-heading').focus();
+ submitReport();
 }
 function submitReport(){
  if(!armed||st.done||st.failed)return;
  const {person}=armed;
  dismissArrest();clearReportGuidance();st.review=null;
- if(person!=='min'){st.failed=person;save();lobby(false);drawFailure(true);void enrichReview(st);return;}
+ if(person!=='min'){st.failed=person;save();lobby(false);playVerdictFilm(person,false);void enrichReview(st);return;}
  // The report text is player-authored case notes, not a second verdict.
- st.done=true;st.finalDocs=st.seen.includes('docs');save();drawEnding(true);void enrichReview(st);
+ st.done=true;st.finalDocs=st.seen.includes('docs');save();playVerdictFilm(person,true);void enrichReview(st);
 }
 for(const id of ids){const p=people[id],b=btn('',()=>interview(id));const [x,y,h,w]=seats[id];b.style.setProperty('--seat-x',x+'%');b.style.setProperty('--seat-y',(y-9)+'%');b.style.setProperty('--seat-h',h+'%');b.style.setProperty('--seat-w',w+'%');b.addEventListener('pointerenter',()=>{void loadShot(id,'idle');},{once:true});b.dataset.id=id;b.setAttribute('aria-label',p.name+' 심문');const label=el('span','','seat');label.append(el('strong',p.name),el('small',p.job));b.append(label);$('people').append(b);$('note-person').add(new Option(p.name,id));$('verdict-person').add(new Option(p.name,id));}
 function goCameraTime(i){$('cam-time').value=String(Math.max(0,Math.min(times.length-1,i)));drawCamera();}
@@ -403,8 +401,6 @@ $('cam-time').addEventListener('input',drawCamera);$('cam-save').addEventListene
 $('save-record').addEventListener('click',()=>{if(activeRecord){collect(activeRecord);$('save-record').disabled=true;$('record-status').textContent='증거로 저장했어요.';}});
 
 $('verdict').addEventListener('submit',e=>{e.preventDefault();requestArrest();});
-$('cancel-arrest').addEventListener('click',()=>{dismissArrest();$('verdict-submit').focus();});
-$('confirm-arrest').addEventListener('click',()=>{void submitReport();});
 for(const id of ['verdict-person','verdict-reason'])$(id).addEventListener('input',()=>{syncReportDraft();dismissArrest();clearReportGuidance();});
 function leaveReport(){dismissArrest();}
 function resetCase(){
@@ -498,6 +494,67 @@ dossier.addEventListener('cancel',e=>{e.preventDefault();closeDossier();});
 dossier.addEventListener('click',e=>{if(e.target===dossier)closeDossier();});
 dossier.addEventListener('close',()=>{if(dossier.open)return;dossier.classList.remove('closing');if(filePage==='report')leaveReport();$('dossier-open').setAttribute('aria-expanded','false');});
 $('main-cctv').addEventListener('click',showCamera);
+const film=$('verdict-film');
+let cut=0,cutEvents=[],cutTimer=0,chosen='',caught=false;
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function clearFilmTimers(){
+ clearTimeout(cutTimer);for(const t of cutEvents)clearTimeout(t);cutEvents=[];
+}
+function showCut(){
+ clearFilmTimers();
+ const suspect=people[chosen],scene=$('verdict-scene'),art=$('film-art'),list=$('film-summary'),walker=$('film-passersby');
+ const meta=[
+  ['detective','최종 지목','범인은 바로 '+suspect.name+'!','탐정이 응접실에 모인 사람들 앞에서 용의자를 지목한다.','detective-verdict.webp','용의자를 지목하는 탐정',2800],
+  ['report','탐정의 수사 보고',suspect.name,'탐정은 자신이 찾은 단서를 설명한다.',shotHref(chosen,'idle'),suspect.name+'의 얼굴',6500],
+  ['arrest','체포','지목한 용의자가 체포됐다.','극장 안의 소란이 멎는다.',shotHref(chosen,'idle'),suspect.name+'의 얼굴',3000],
+  caught?['jail','사건 해결','정전 90초','철장 너머에서, 그녀는 끝내 눈물을 흘렸다.','verdict-cell.webp','철장 안에서 눈물을 흘리는 범인',4400]:['escape','오체포','그날 밤, 진범은 떠났다.','다른 사람이 체포되는 동안, 진범은 웃으며 극장 밖으로 걸어 나갔다.','','',4600]
+ ][cut];
+ const [shot,kicker,title,line,src,alt,time]=meta;
+ scene.dataset.shot='';void scene.offsetWidth;scene.dataset.shot=shot;
+ $('film-kicker').textContent=kicker;$('film-heading').textContent=title;$('film-line').textContent=line;
+ art.hidden=!src;walker.hidden=shot!=='escape';
+ if(src){art.src=src;art.alt=alt;}
+ list.hidden=shot!=='report';list.replaceChildren();
+ $('film-count').textContent=String(cut+1)+' / 4';
+ $('film-next').textContent=cut===3?'결말 해설 보기':'다음 장면';$('film-skip').hidden=cut===3;
+ let hold=time;
+ if(shot==='report'){
+  const raw=st.report.reason.trim();
+  const rows=(raw.match(/[^.!?。！？\n]+[.!?。！？]?/g)??[]).flatMap(fragment=>{
+   const tokens=Array.from(fragment.trim()),chunks=[];
+   for(let i=0;i<tokens.length;i+=92)chunks.push(tokens.slice(i,i+92).join(''));
+   return chunks;
+  }).filter(Boolean);
+  if(!rows.length)rows.push('저장된 수사 보고 내용이 없어요.');
+  let at=0;
+  rows.forEach((text,i)=>{
+   const next=()=>{const row=el('li',text);list.append(row);list.scrollTop=list.scrollHeight;};
+   if(reduced()||!i)next();else cutEvents.push(setTimeout(next,at));
+   at+=Math.max(1000,Math.min(3600,text.length*43));
+  });
+  hold=Math.max(5300,at+1600);
+ }
+ if(!reduced())cutTimer=setTimeout(advanceFilm,hold);
+}
+function advanceFilm(){
+ if(!film.open)return;
+ if(cut<3){cut++;showCut();}else finishFilm();
+}
+function playVerdictFilm(id,success){
+ if(!people[id])return;
+ if(dossier.open)closeDossier(true);
+ chosen=id;caught=success;cut=0;
+ if(!film.open)film.showModal();
+ showCut();$('film-heading').focus({preventScroll:true});
+}
+function finishFilm(){
+ if(!film.open)return;
+ clearFilmTimers();film.close();openDossier('report');
+}
+$('film-next').addEventListener('click',advanceFilm);
+$('film-skip').addEventListener('click',finishFilm);
+film.addEventListener('cancel',e=>{e.preventDefault();finishFilm();});
+film.addEventListener('close',clearFilmTimers);
 const handlers={notes:()=>showNotes(),cameras:showCamera,evidence:showEvidence,report:showReport,brief:()=>openDossier('brief')};
 for(const n of document.querySelectorAll('[data-dialog]'))n.addEventListener('click',()=>handlers[n.dataset.dialog]());
 for(const n of document.querySelectorAll('[data-close]'))n.addEventListener('click',()=>n.closest('dialog').close());
