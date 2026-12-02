@@ -524,7 +524,7 @@ function showCut(){
   });
   hold=Math.max(5300,at+1600);
  }
- if(!reduced())cutTimer=setTimeout(advanceFilm,hold);
+ // Scenes advance only when the player presses a control.
 }
 function advanceFilm(){
  if(!film.open)return;
