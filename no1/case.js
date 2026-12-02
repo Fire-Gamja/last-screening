@@ -119,6 +119,7 @@ function everydayReply(id,q){
 }
 function respond(id,q,seen){
  const p=people[id],casual=everydayReply(id,q);if(casual)return [casual,[]];
+ if(id==='bak'&&/증명|근거|뭘로 확인|확인할 방법/.test(q))return ['정문을 통제했던 시간은 야간 경비 일지에 남아 있습니다. 그 시간에 외부 출입이 없었다는 것도 같이 확인하실 수 있어요.',['gate']];
  if(id==='min'&&seen.includes('mic')&&seen.includes('lobby')&&/증거|진술|거짓|모순|녹취/.test(q))return ['제가 그 사람을 만난 건 맞아요. 로비 방송이 들리면 제가 거기 있었다고 믿을 줄 알았어요.',[]];
  if(/cctv|카메라|영상|화면|캠/i.test(q))return [p.cam,['camera']];
  if(/감정서|서류|계약|원본|사본|동기|번호/.test(q))return [p.docs,id==='ji'?['docs']:id==='han'?['schedule']:id==='bak'?['gate']:id==='jeong'?['audit']:[]];
@@ -160,34 +161,35 @@ function shotFor(id,q,leads){
 function presentReaction(id,q,leads){
  const [kind]=shotFor(id,q,leads);void showShot(id,kind);
 }
-const AI_ENDPOINT='https://iqxpwzrzzjessxbnkabd.supabase.co/functions/v1/no01-interview';
-const AI_ALIASES={location:'어디에 있었나요?',relationship:'피해자와 어떤 사이였나요?',camera:'CCTV 확인해도 되나요?',audio:'마이크에 뭐가 녹음됐나요?',documents:'감정서 사본을 봤나요?',challenge:'그 진술에 모순이 있어요.'};
-const AI_LABELS={location:'알리바이',relationship:'인물 관계',camera:'CCTV',audio:'녹취·안내',documents:'문서',challenge:'진술 추궁',general:'기타'};
+const AI_ENDPOINT='https://iqxpwzrzzjessxbnkabd.supabase.co/functions/v1/no01-dialogue';
+const NPC_LEADS={bak:['gate','camera'],han:['mic','schedule','camera'],ji:['docs','camera'],oh:['camera'],jeong:['audit','camera'],min:['camera']};
 let aiCode='',aiBusy=false,aiEpoch=0;
 function setAIMessage(text){const p=$('ai-status');p.hidden=!text;p.textContent=text;}
 function changeAICode(code){
  aiCode=code.trim().slice(0,128);aiEpoch++;$('ai-settings').setAttribute('aria-pressed',String(!!aiCode));$('ai-settings').textContent=aiCode?'AI 켜짐':'AI 테스트';$('ai-off').hidden=!aiCode;
- setAIMessage(aiCode?'AI 테스트 대기 중 · 자유 질문을 입력하세요.':'');
+ setAIMessage(aiCode?'AI 심문 켜짐 · 자유롭게 질문하세요.':'');
 }
 async function ask(q){
  q=q.trim().slice(0,180);if(!q||!selected||aiBusy)return;
- const id=selected,snapshot=st;let [answer,leads]=respond(id,q,snapshot.seen),visualQ=q;
- if(aiCode&&answer===UNKNOWN_ANSWER){
-  const epoch=aiEpoch;aiBusy=true;$('ask').querySelector('button[type=submit],button').disabled=true;setAIMessage('질문 뜻을 확인 중…');
+ const id=selected,snapshot=st;let [answer,leads]=respond(id,q,snapshot.seen),visual='';
+ if(aiCode){
+  const epoch=aiEpoch;aiBusy=true;$('ask').querySelector('button[type=submit],button').disabled=true;setAIMessage(people[id].name+'이(가) 답을 생각 중…');
   try{
-   const r=await fetch(AI_ENDPOINT,{method:'POST',headers:{'content-type':'application/json','x-playtest-code':aiCode},body:JSON.stringify({question:q}),signal:AbortSignal.timeout(7300),referrerPolicy:'no-referrer'});
+   const history=snapshot.chat[id].slice(-4).map(({q,answer})=>({q,answer}));
+   const r=await fetch(AI_ENDPOINT,{method:'POST',headers:{'content-type':'application/json','x-playtest-code':aiCode},body:JSON.stringify({suspect:id,question:q,seen:snapshot.seen,history}),signal:AbortSignal.timeout(11000),referrerPolicy:'no-referrer'});
    if(!r.ok)throw Error(String(r.status));
-   const {intent}=await r.json();
-   if(epoch===aiEpoch&&snapshot===st&&Object.hasOwn(AI_LABELS,intent)){
-    if(Object.hasOwn(AI_ALIASES,intent)){visualQ=AI_ALIASES[intent];[answer,leads]=respond(id,visualQ,snapshot.seen);}
-    setAIMessage('AI 분류 · '+AI_LABELS[intent]);
+   const data=await r.json();
+   if(typeof data.reply!=='string'||!data.reply.trim()||data.reply.length>330||!Object.hasOwn(shotNames,data.visual)||!Array.isArray(data.leads))throw Error('shape');
+   if(epoch===aiEpoch&&snapshot===st){
+    answer=data.reply.trim();visual=data.visual;leads=[...new Set(data.leads.filter(k=>NPC_LEADS[id].includes(k)))].slice(0,2);
+    setAIMessage('AI 대화 · '+people[id].name);
    }
-  }catch(e){if(epoch===aiEpoch&&snapshot===st)setAIMessage(e.message==='429'?'AI 테스트 횟수를 다 써 기본 심문으로 답했어요.':'AI 응답을 받지 못해 기본 심문으로 답했어요.');}
+  }catch(e){if(epoch===aiEpoch&&snapshot===st)setAIMessage(e.message==='429'?'AI 테스트 한도를 다 써 기본 심문으로 답했어요.':'AI 답변을 받지 못해 기본 심문으로 답했어요.');}
   finally{aiBusy=false;$('ask').querySelector('button[type=submit],button').disabled=false;}
  }
  if(snapshot!==st)return;
  if(leads.includes('camera'))st.cam=true;st.chat[id].push({q,answer,leads});st.chat[id]=st.chat[id].slice(-35);save();
- if(selected===id){drawChat();presentReaction(id,visualQ,leads);}
+ if(selected===id){drawChat();if(visual)void showShot(id,visual);else presentReaction(id,q,leads);}
 }
 function bubble(id,answer,leads=[]){
  const n=el('div','',id==='you'?'bubble you':'bubble');n.append(el('strong',id==='you'?'나':people[id].name),el('p',answer));
