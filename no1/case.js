@@ -40,10 +40,11 @@ const cameraData={
 let activeCamera='gallery';
 const ids=Object.keys(people), keys=Object.keys(records);
 const seats={min:[24,46,46,24],han:[48,46,46,25],ji:[76,46,46,25],bak:[26,13,28,19],oh:[50,13,28,19],jeong:[76,13,28,19]};
-const empty=()=>({started:false,done:false,finalDocs:false,introVersion:0,report:{person:'',reason:''},seen:[],cam:false,chat:Object.fromEntries(ids.map(id=>[id,[]])),notes:Object.fromEntries(ids.map(id=>[id,{text:'',quotes:[]}]))});
+const empty=()=>({started:false,done:false,failed:'',finalDocs:false,introVersion:0,report:{person:'',reason:''},seen:[],cam:false,chat:Object.fromEntries(ids.map(id=>[id,[]])),notes:Object.fromEntries(ids.map(id=>[id,{text:'',quotes:[]}]))});
 function migrate(data){
  const out=empty();if(!data||typeof data!=='object')return out;
  out.started=data.started===true;out.done=data.done===true;out.cam=data.cam===true;out.finalDocs=data.finalDocs===true;out.introVersion=Number(data.introVersion)||0;
+ if(!out.done&&ids.includes(data.failed)&&data.failed!=='min')out.failed=data.failed;
  if(ids.includes(data.report?.person))out.report.person=data.report.person;
  if(typeof data.report?.reason==='string')out.report.reason=data.report.reason.slice(0,1100);
  if(Array.isArray(data.seen))out.seen=keys.filter(id=>data.seen.includes(id));
@@ -93,11 +94,12 @@ function lobby(focus=true){
  const old=selected;selected='';
  shotSeq++;clearTimeout(shotTimer);cutFrame(false);$('interview-shot').hidden=true;
  for(const id of ['tools','transcript','composer','seats','role'])$(id).hidden=true;
- for(const id of ['people','lobby-copy'])$(id).hidden=false;
- $('stage').dataset.mode='lobby';for(const person of ids)void loadShot(person,'idle');$('scene-location').textContent='21:23 · 응접실';$('solved-lobby').hidden=!st.done;
+ $('people').hidden=!!st.failed;$('lobby-copy').hidden=false;
+ $('stage').dataset.mode='lobby';for(const person of ids)void loadShot(person,'idle');$('scene-location').textContent='21:23 · 응접실';$('solved-lobby').hidden=!st.done;$('failed-lobby').hidden=!st.failed;
  if(focus)(old?$('people').querySelector('[data-id="'+old+'"]'):$('lobby-heading'))?.focus({preventScroll:true});
 }
 function interview(id){
+ if(st.failed){showReport();return;}
  selected=id;for(const name of ['tools','transcript','composer','seats','role'])$(name).hidden=false;
  for(const name of ['people','lobby-copy'])$(name).hidden=true;
  const p=people[id];
@@ -106,6 +108,7 @@ function interview(id){
  $('person-tab').textContent='심문 · '+p.name;
  const prompts=['정전 때 어디에 있었나요?','윤태오와 어떤 사이였나요?','CCTV 확인해도 되나요?','마이크에 뭐가 녹음됐나요?','감정서를 봤나요?'];
  $('quick').replaceChildren(...prompts.slice(0,3).map(q=>btn(q,()=>ask(q))),btn(['ji','jeong','bak','oh'].includes(id)?prompts[4]:prompts[3],()=>ask(['ji','jeong','bak','oh'].includes(id)?prompts[4]:prompts[3])));
+ if(id==='han'){const q='윤태오의 무선 마이크 녹취록과 로비 안내 재생 기록을 보여주세요.';$('quick').append(btn('녹취록과 재생 기록 요청',()=>ask(q)));}
  $('question').value='';drawChat();$('interview-heading').focus({preventScroll:true});
 }
 const UNKNOWN_ANSWER='지금 드릴 수 있는 말은 정전 전후에 보고 들은 것뿐이에요. 어떤 시각이나 자료를 말하는 건가요?';
@@ -265,7 +268,7 @@ function syncReportDraft(){
  st.report={person:$('verdict-person').value,reason:$('verdict-reason').value};save();
 }
 function drawEnding(focus=false){
- $('verdict').hidden=true;$('report-feedback').textContent='';$('solved-lobby').hidden=false;
+ dismissArrest();clearReportGuidance();$('verdict').hidden=true;$('solved-lobby').hidden=false;
  const heading=el('h3','사건 해결 · 정전 90초');heading.tabIndex=-1;
  const recap=el('ol','','reconstruction');recap.setAttribute('aria-label','정전 당시 사건 재구성');
  for(const [title,body] of [
@@ -278,22 +281,70 @@ function drawEnding(focus=false){
  $('result').replaceChildren(heading,el('p','범인은 민서연. 로비에서 직접 안내했다는 말은 알리바이가 될 수 없었다. 증거를 제시하자 그녀는 전시실에 있었던 사실과 범행을 인정했다.'),recap,el('p',st.finalDocs?'감정서 사본은 두 사람이 왜 전시실에서 만나려 했는지도 설명한다. 윤태오가 발견한 계약서의 불일치를 그녀는 다음 날까지 숨기려 했다.':'그녀는 영상이 없는 90초라면 목격자도 없을 거라고 믿었다. 하지만 목소리는 남아 있었다.'));
  if(focus&&$('report').open){$('report').scrollTop=0;heading.focus({preventScroll:true});}
 }
-let grading=null;
+
+let grading=null,armed=null;
+function dismissArrest(){
+ armed=null;$('arrest-confirm').hidden=true;
+}
+function clearReportGuidance(){
+ $('report-feedback').textContent='';$('report-next').hidden=true;
+}
+function missingProof(){return reportProof.filter(k=>!st.seen.includes(k));}
+function explainMissing(missing){
+ const messages=[];
+ if(missing.includes('lobby'))messages.push('CCTV를 보는 것과 증거로 저장하는 건 달라요. 로비 화면에서 안내가 들리는데 데스크가 비어 있는 시각을 찾아 ‘이 시각의 기록 저장’을 누르세요.');
+ else messages.push('CCTV로 확인한 건 그 시각 로비 안내 데스크에 아무도 없었다는 것까지예요. 그것만으로 누가 범행 현장에 있었는지는 알 수 없어요.');
+ const audio=[];
+ if(missing.includes('mic'))audio.push('윤태오의 무선 마이크 녹취록');
+ if(missing.includes('schedule'))audio.push('로비 안내 재생 기록');
+ if(audio.length)messages.push('음향 기사 한도윤에게 '+audio.join('과 ')+'을 요청하세요. 자료를 열고 ‘증거로 저장’을 눌러야 보고에 반영돼요.');
+ $('report-feedback').textContent=messages.join('\n');
+ $('report-cctv').hidden=!missing.includes('lobby')||!st.cam;
+ $('report-audio').hidden=!audio.length;
+ $('report-next').hidden=false;
+}
+function drawFailure(focus=false){
+ dismissArrest();clearReportGuidance();$('verdict').hidden=true;$('failed-lobby').hidden=false;
+ const panel=el('section','','failed-ending'),heading=el('h3','죄가 없는 용의자를 체포하였습니다.');heading.tabIndex=-1;
+ const again=btn('처음부터 다시 시작',resetCase);again.className='primary';
+ panel.append(el('p','수사 실패 · 정전 90초','eyebrow'),heading,el('p',people[st.failed].name+'의 혐의는 입증되지 않았습니다. 진범은 아직 밝혀지지 않았습니다.'),el('p','다시 시작하면 이 사건의 심문·증거·노트가 초기화돼요. 프롤로그 기록은 그대로 남아요.','muted'),again);
+ $('result').replaceChildren(panel);
+ if(focus&&$('report').open){$('report').scrollTop=0;heading.focus({preventScroll:true});}
+}
 function showReport(){
- if(st.done)drawEnding();else{
+ if(st.done)drawEnding();
+ else if(st.failed)drawFailure();
+ else{
   $('verdict').hidden=false;$('result').replaceChildren();
   $('verdict-person').value=st.report.person;$('verdict-reason').value=st.report.reason;
   drawReportReferences();
  }
  open('report');
 }
-async function submitReport(){
- if(grading||st.done)return;
- const person=$('verdict-person').value,reason=$('verdict-reason').value.trim(),feedback=$('report-feedback');
- if(!ids.includes(person)||reason.length<8){feedback.textContent='용의자를 선택하고, 그렇게 판단한 이유를 한 문장 이상 적어 주세요.';return;}
+function reportDraft(){
+ const person=$('verdict-person').value,reason=$('verdict-reason').value.trim();
+ if(!ids.includes(person)||reason.length<8){$('report-feedback').textContent='용의자를 선택하고, 그렇게 판단한 이유를 한 문장 이상 적어 주세요.';return null;}
  syncReportDraft();
- if(!reportProof.every(k=>st.seen.includes(k))){feedback.textContent='아직 보고를 뒷받침할 증거가 부족해요. 관련 자료를 직접 확인하고 증거함에 저장해 주세요.';return;}
- if(person!=='min'){feedback.textContent=reportNudge;return;}
+ return {person,reason};
+}
+function requestArrest(force=false){
+ if(grading||st.done||st.failed)return;
+ dismissArrest();clearReportGuidance();
+ const draft=reportDraft();
+ if(!draft)return;
+ const missing=missingProof();
+ if(missing.length&&!force){explainMissing(missing);return;}
+ armed=draft;
+ $('arrest-description').textContent='지목한 용의자: '+people[draft.person].name+'. 체포를 확정하시겠어요? 잘못 지목하면 이 사건을 처음부터 다시 수사해야 합니다.'+(missing.length?' 아직 확인하지 못한 증거가 있어요.':'');
+ $('arrest-confirm').hidden=false;$('arrest-heading').focus();
+}
+async function submitReport(){
+ if(!armed||grading||st.done||st.failed)return;
+ const {person,reason}=armed,feedback=$('report-feedback');
+ dismissArrest();clearReportGuidance();
+ if(person!=='min'){st.failed=person;save();lobby(false);drawFailure(true);return;}
+ const missing=missingProof();
+ if(missing.length){explainMissing(missing);return;}
  const snapshot=st,form=$('verdict');
  let accepted=false;
  if(aiCode){
@@ -345,10 +396,22 @@ $('ai-off').addEventListener('click',()=>{changeAICode('');$('ai-panel').close()
 $('note-person').addEventListener('change',e=>setNote(e.target.value));$('memo').addEventListener('input',e=>{if(noteWho){st.notes[noteWho].text=e.target.value;save();$('note-status').textContent='저장했어요.';}});
 $('cam-time').addEventListener('input',drawCamera);$('cam-save').addEventListener('click',()=>{$('cam-status').textContent=cameraData[activeCamera].frames[Number($('cam-time').value)][2]?(collect('lobby')?'로비 CCTV 기록을 증거로 저장했어요.':'이미 증거함에 있어요.'):'이 시각에는 저장할 단서가 없어요. 다른 시각을 확인하세요.';});
 $('save-record').addEventListener('click',()=>{if(activeRecord){collect(activeRecord);$('save-record').disabled=true;$('record-status').textContent='증거로 저장했어요.';}});
-$('verdict').addEventListener('submit',e=>{e.preventDefault();void submitReport();});
-for(const id of ['verdict-person','verdict-reason'])$(id).addEventListener('input',()=>{syncReportDraft();$('report-feedback').textContent='';});
-$('report').addEventListener('close',()=>{if(!$('report').open&&grading){grading.abort();$('report-feedback').textContent='';}});
-$('reset').addEventListener('click',()=>{if(confirm('이 사건의 심문 기록과 노트를 지울까요? 프롤로그 진행은 남습니다.')){st=empty();selected='';save();$('brief').close();$('verdict').reset();$('report-feedback').textContent='';$('cam-time').value='0';activeCamera='gallery';showIntro();}});
+
+$('verdict').addEventListener('submit',e=>{e.preventDefault();requestArrest();});
+$('arrest-anyway').addEventListener('click',()=>requestArrest(true));
+$('cancel-arrest').addEventListener('click',()=>{dismissArrest();$('verdict-submit').focus();});
+$('confirm-arrest').addEventListener('click',()=>{void submitReport();});
+$('report-audio').addEventListener('click',()=>{$('report').close();interview('han');});
+$('report-cctv').addEventListener('click',()=>{$('report').close();activeCamera='lobby';showCamera();});
+for(const id of ['verdict-person','verdict-reason'])$(id).addEventListener('input',()=>{syncReportDraft();dismissArrest();clearReportGuidance();});
+$('report').addEventListener('close',()=>{if(!$('report').open){dismissArrest();if(grading){grading.abort();clearReportGuidance();}}});
+function resetCase(){
+ grading?.abort();dismissArrest();clearReportGuidance();
+ st=empty();selected='';noteWho='';activeRecord='';save();
+ for(const id of ['brief','report'])if($(id).open)$(id).close();
+ $('verdict').reset();$('verdict').hidden=false;$('result').replaceChildren();$('cam-time').value='0';activeCamera='gallery';showIntro();
+}
+$('reset').addEventListener('click',()=>{if(confirm('이 사건의 심문 기록과 노트를 지울까요? 프롤로그 진행은 남습니다.'))resetCase();});
 const handlers={notes:()=>showNotes(),cameras:showCamera,evidence:showEvidence,report:showReport,brief:()=>open('brief')};
 for(const n of document.querySelectorAll('[data-dialog]'))n.addEventListener('click',()=>handlers[n.dataset.dialog]());
 for(const n of document.querySelectorAll('[data-close]'))n.addEventListener('click',()=>n.closest('dialog').close());

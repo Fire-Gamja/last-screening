@@ -162,3 +162,16 @@
 #result .reconstruction p{margin:2px 0;color:var(--muted);font-size:.86rem}
 @media(max-width:660px){.report-workspace{grid-template-columns:1fr;gap:2px}.report-reference{padding-top:0}#verdict-submit{width:100%}}
 @media(prefers-reduced-motion:reduce){.reconstruction li{animation:none}}
+
+/* Evidence feedback and terminal arrest outcome */
+#report-next{flex-wrap:wrap;margin-top:8px}
+#report-next button{font-size:.84rem}
+#arrest-anyway{border-color:#a77954;margin-left:auto}
+#arrest-confirm,.failed-ending{border:1px solid #a27152;background:#382219;border-radius:7px;padding:12px 14px;margin-top:12px}
+#arrest-confirm h3,.failed-ending h3{margin:2px 0 6px;color:#ffe1bd}
+#arrest-confirm p,.failed-ending p{margin:4px 0 10px}
+#arrest-confirm .actions{justify-content:flex-end;flex-wrap:wrap}
+#result .failed-ending .eyebrow,#failed-lobby{color:#f0b78b}
+@media(max-width:480px){#report-next button,#arrest-confirm .actions button{flex:1 1 100%;margin-left:0}}
+
+#report-feedback{white-space:pre-line}
