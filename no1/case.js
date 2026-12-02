@@ -9,59 +9,108 @@ const scenes=[
 const people={
  min:{name:'민서연',job:'전시 기획자',focus:'17%',first:'윤 선생님과는 전시 준비 때문에 만났어요. 정전 땐 로비에서 안내 방송을 하고 있었고요.',where:'정전 내내 로비에 있었어요. 안내 음성이 들렸을 텐데요.',who:'윤 선생님은 행사 끝나고 감정 서류를 다시 보겠다고 했어요. 내용은 잘 모르고요.',cam:'전시실 영상은 끊겼을 거예요. 로비 쪽은 전원이 다르니 21:17 중간쯤을 확인해 보세요.',audio:'로비에서 안내 마이크를 썼어요. 윤 선생님 장비와는 달라요.',docs:'전시 계약과 관련된 서류였을 거예요. 윤 선생님이 맡던 자료라 더는 몰라요.'},
  han:{name:'한도윤',job:'음향 기사',focus:'49%',first:'저는 조정실에 있었습니다. 전시 조명과 소리 장비의 전원은 별개예요.',where:'21:17경 조정실에서 무전으로 정전을 보고했어요. 제 목소리는 무전 기록에 남았을 겁니다.',who:'윤 선생님이 폐장 안내용 무선 마이크를 차고 있었어요. 행사 마칠 때까지 반납하지 않았고요.',cam:'전시실 카메라는 전시장 전원에 물려 있어요. 로비 카메라만 다른 전원을 씁니다.',audio:'윤 선생님 마이크의 녹취가 남았어요. 그리고 로비 안내 멘트는 정전 전에 예약 재생으로 설정했습니다. 둘은 별개 채널이에요.',docs:'감정서 쪽은 모르지만 로비 안내의 예약 재생 기록은 조정실 단말에 남아 있죠.'},
- ji:{name:'지해원',job:'전시 사진가',focus:'83%',first:'저는 비상계단에서 카메라 배터리를 갈고 있었어요. 윤 선생님과는 낮에 한 번 이야기했어요.',where:'복도에서 소리를 듣고 계단에 멈췄어요. 돌아온 뒤에 윤 선생님이 쓰러져 있는 걸 알았고요.',who:'윤 선생님은 감정 결과와 전시 계약서 숫자가 맞지 않는다고 했어요. 내일 공개할 생각이라고도 했고요.',cam:'정전 땐 로비에 안내 음성이 나왔는데, 목소리 말고 사람을 본 건 아니에요. 로비 CCTV가 남았을 수 있어요.',audio:'안내 음성은 들었어요. 같은 문장이 두 번 똑같이 나왔어요. 현장 방송인지는 모르겠어요.',docs:'윤 선생님이 감정서 사본을 제 카메라 가방에 잠시 넣어 달라고 했어요. 원하면 보여 드릴게요.'}
+ ji:{name:'지해원',job:'전시 사진가',focus:'83%',first:'저는 비상계단에서 카메라 배터리를 갈고 있었어요. 윤 선생님과는 낮에 한 번 이야기했어요.',where:'복도에서 소리를 듣고 계단에 멈췄어요. 돌아온 뒤에 윤 선생님이 쓰러져 있는 걸 알았고요.',who:'윤 선생님은 감정 결과와 전시 계약서 숫자가 맞지 않는다고 했어요. 내일 공개할 생각이라고도 했고요.',cam:'정전 땐 로비에 안내 음성이 나왔는데, 목소리 말고 사람을 본 건 아니에요. 로비 CCTV가 남았을 수 있어요.',audio:'안내 음성은 들었어요. 같은 문장이 두 번 똑같이 나왔어요. 현장 방송인지는 모르겠어요.',docs:'윤 선생님이 감정서 사본을 제 카메라 가방에 잠시 넣어 달라고 했어요. 원하면 보여 드릴게요.'},
+ bak:{name:'백기석',job:'야간 경비',first:'저는 출입구 근무 중이었어요. 불이 꺼지자 문을 통제했죠.',where:'정전 내내 정문에 있었습니다. 그 시간 출입구를 오간 사람은 없었고요.',who:'윤 선생님이 폐장 전에 전시실을 한 번 더 쓰겠다고 했어요.',cam:'로비 카메라 화면 왼쪽이 접수대예요. 불이 나간 중간에도 녹화가 이어졌습니다.',audio:'로비에서 방송은 들었어요. 그런데 안내 데스크 쪽으로 누가 돌아가는 건 못 봤습니다.',docs:'잠깐 문을 닫았던 시간은 경비 일지에 적어 뒀어요.'},
+ oh:{name:'오혜림',job:'작품 소장가',first:'윤 선생님 감정 결과를 기다렸어요. 정전 땐 테라스 통화 중이었고요.',where:'테라스에서 작품 보험 담당과 통화했어요. 복도 쪽은 안 보였습니다.',who:'제가 빌려준 작품을 감정한 분이에요. 원본 사진과 전시장 표기가 다르다고 했죠.',cam:'테라스에서는 카메라가 보이지 않아요. 로비에 돌아왔을 때도 안내 데스크는 비어 있었어요.',audio:'통화 중 화면 너머로 폐장 안내 멘트가 들렸어요. 그걸로 누가 있었는지는 모르겠고요.',docs:'제가 제출한 작품 사진은 접수 담당 정유찬에게도 보냈어요. 번호는 제 쪽 원본과 대조할 수 있어요.'},
+ jeong:{name:'정유찬',job:'작품 등록 담당',first:'저는 보관실에서 작품 목록을 맞춰 보고 있었어요. 피해자가 수정 요청을 남겼습니다.',where:'보관실에서 사본을 찾고 있었어요. 불이 들어온 뒤에야 응접실로 갔습니다.',who:'윤 선생님이 직접 제게 작품 번호가 다른 이유를 물었어요. 마지막 승인 담당을 알려 드렸죠.',cam:'가까운 쪽은 전시실 카메라였어요. 정전 때는 표시등도 켜지지 않았습니다.',audio:'보관실에서는 방송이 희미하게 들려요. 누가 마이크를 잡았는지까지는 모릅니다.',docs:'작품 번호 수정 이력이 있어요. 누가 요청하고 누가 승인했는지 구분돼요.'}
 };
 const records={
  lobby:{title:'로비 CCTV · 21:17:35',body:'정전 중에도 로비 카메라는 정상 작동했다. 안내 데스크와 마이크 앞에 아무도 없다.'},
  mic:{title:'윤태오 무선 마이크 · 녹취록',body:'21:17:29  윤태오: “민 기획자님, 이쪽입니다. 원본에 적힌 번호를 보세요.”\n21:17:34  액자가 바닥에 부딪히는 소리. 이후 윤태오의 답변은 들리지 않는다.\n21:17:36  멀리서 로비 폐장 안내 멘트가 재생된다.'},
  schedule:{title:'로비 안내 · 재생 기록',body:'21:10:00  21:17:10 폐장 안내 자동 재생 예약.\n21:17:10 및 21:17:35  녹음 파일 재생. 현장 마이크 입력 없음.'},
+ gate:{title:'야간 경비 일지',body:'21:17:00~21:18:30 정문 통제. 외부 출입 없음. 경비는 정문에서 계속 근무했다.'},
+ audit:{title:'작품 번호 수정 이력',body:'정유찬이 등록 오류를 보고했다. 전시 계약상의 작품 번호를 갱신한 최종 승인자는 전시 기획 담당자다.'},
  docs:{title:'윤태오의 감정서 사본',body:'전시 계약서에 적힌 작품 번호가 실제 감정 대상과 다르다. 마지막 장 윤태오의 메모: “계약 담당 민서연에게 오늘 원본을 확인받고, 내일 위원회에 보고.”'}
 };
-const times=[
- ['21:16:55','전시실 조명이 켜져 있다.','gallery.webp',false,'CAM 02 · 전시실'],
- ['21:17:20','정전으로 전시실 영상 없음.','',false,'CAM 02 · 전시실'],
- ['21:17:35','안내 음성이 재생되지만 로비 안내 데스크는 비어 있다.','lobby-cam.svg',true,'CAM 01 · 로비'],
- ['21:18:05','정전으로 전시실 영상 없음.','',false,'CAM 02 · 전시실'],
- ['21:18:30','전시실 카메라 전원 복구.','aftermath.webp',false,'CAM 02 · 전시실']
-];
+const times=['21:16:55','21:17:20','21:17:35','21:18:05','21:18:30'];
+const cameraData={
+ gallery:{label:'CAM 02 · 전시실',frames:[
+ ['전시실 조명이 켜져 있다.','gallery.webp'],
+ ['정전으로 전시실 영상 없음.',''],
+ ['정전으로 전시실 영상 없음.',''],
+ ['정전으로 전시실 영상 없음.',''],
+ ['전시실 카메라 전원 복구.','aftermath.webp']]},
+ lobby:{label:'CAM 01 · 로비',frames:[
+ ['폐장 안내 전. 로비 카메라 정상 작동.','lobby-cam.svg'],
+ ['전시장 정전 중. 로비 카메라는 별도 전원으로 녹화 중.','lobby-cam.svg'],
+ ['폐장 안내 음성이 나오지만, 안내 데스크에는 아무도 없다.','lobby-cam.svg','lobby'],
+ ['안내 음성이 끝났다. 로비 카메라는 계속 녹화 중.','lobby-cam.svg'],
+ ['전시장 전력 복구. 로비 영상은 끊기지 않았다.','lobby-cam.svg']]}
+};
+let activeCamera='gallery';
 const ids=Object.keys(people), keys=Object.keys(records);
-const empty=()=>({started:false,done:false,seen:[],cam:false,chat:{min:[],han:[],ji:[]},notes:{min:{text:'',quotes:[]},han:{text:'',quotes:[]},ji:{text:'',quotes:[]}}});
-let st=empty();
-try{const data=JSON.parse(localStorage.getItem(STORE));if(data&&ids.every(id=>Array.isArray(data.chat?.[id])&&Array.isArray(data.notes?.[id]?.quotes)&&typeof data.notes[id].text==='string')&&Array.isArray(data.seen)){st=data;st.seen=keys.filter(id=>st.seen.includes(id));}}catch{}
-let sceneIndex=0,selected='',noteWho='',activeRecord='';
+const empty=()=>({started:false,done:false,finalDocs:false,introVersion:0,seen:[],cam:false,chat:Object.fromEntries(ids.map(id=>[id,[]])),notes:Object.fromEntries(ids.map(id=>[id,{text:'',quotes:[]}]))});
+function migrate(data){
+ const out=empty();if(!data||typeof data!=='object')return out;
+ out.started=data.started===true;out.done=data.done===true;out.cam=data.cam===true;out.finalDocs=data.finalDocs===true;out.introVersion=Number(data.introVersion)||0;
+ if(Array.isArray(data.seen))out.seen=keys.filter(id=>data.seen.includes(id));
+ for(const id of ids){
+  if(Array.isArray(data.chat?.[id]))out.chat[id]=data.chat[id].filter(e=>e&&typeof e.q==='string'&&typeof e.answer==='string').slice(-35).map(e=>({q:e.q,answer:e.answer,leads:Array.isArray(e.leads)?e.leads.filter(k=>k==='camera'||keys.includes(k)):[]}));
+  const n=data.notes?.[id];if(n){out.notes[id].text=typeof n.text==='string'?n.text.slice(0,1500):'';out.notes[id].quotes=Array.isArray(n.quotes)?n.quotes.filter(q=>typeof q==='string'):[]}
+ }return out;
+}
+let st=empty();try{st=migrate(JSON.parse(localStorage.getItem(STORE)));}catch{}
+let sceneIndex=-1,selected='',noteWho='',activeRecord='',fallbackTimer=0;
+const sceneStops=[3.75,7.75,12.25];
 function save(){try{localStorage.setItem(STORE,JSON.stringify(st));}catch{}}
 function el(tag,value,cls){const node=document.createElement(tag);if(value)node.textContent=value;if(cls)node.className=cls;return node}
 function btn(label,act){const b=el('button',label);b.type='button';b.addEventListener('click',act);return b}
 function open(id){const d=$(id);if(!d.open)d.showModal()}
-function showIntro(){ $('intro').hidden=false;$('case-game').hidden=true;document.querySelector('.stamp').hidden=true;sceneIndex=0;drawIntro();$('next').focus({preventScroll:true});}
-function drawIntro(){
- const [src,alt,time,kicker,title,line]=scenes[sceneIndex],num='0'+(sceneIndex+1);
- const img=$('intro-art');img.src=src;img.alt=alt;img.classList.remove('change');void img.offsetWidth;img.classList.add('change');
- $('intro-time').textContent=time;$('intro-kicker').textContent=num+' / 03 · '+kicker;$('intro-title').textContent=title;$('intro-line').textContent=line;$('intro-step').textContent=num+' / 03';
- $('next').textContent=sceneIndex===2?'수사 시작 →':'다음 장면 →';
+function showIntro(focus=true){
+ clearInterval(fallbackTimer);$('intro').hidden=false;$('case-game').hidden=true;document.querySelector('.stamp').hidden=true;sceneIndex=-1;drawIntro(0);
+ const v=$('intro-video');$('intro-art').hidden=true;v.hidden=false;try{v.currentTime=0;}catch{}
+ if(v.error){fallbackIntro();return;}
+ $('video-toggle').textContent='일시정지';
+ const prompt=()=>{if(!$('intro').hidden&&!v.hidden)$('video-toggle').textContent='영상 재생';};
+ try{Promise.resolve(v.play()).catch(prompt);}catch{prompt();}
+ if(focus)$('video-toggle').focus({preventScroll:true});
 }
-function start(focus=true){st.started=true;save();$('intro').hidden=true;$('case-game').hidden=false;document.querySelector('.stamp').hidden=false;lobby(focus);drawCount();}
+function drawIntro(t){
+ const current=t<sceneStops[0]?0:t<sceneStops[1]?1:2;
+ if(current!==sceneIndex){
+  sceneIndex=current;
+  const [src,alt,time,kicker,title,line]=scenes[sceneIndex],num='0'+(sceneIndex+1);
+  const img=$('intro-art');if(!img.hidden){img.src=src;img.alt=alt;img.classList.remove('change');void img.offsetWidth;img.classList.add('change');}
+  $('intro-time').textContent=time;$('intro-kicker').textContent=num+' / 03 · '+kicker;$('intro-title').textContent=title;$('intro-line').textContent=line;
+ }
+ $('intro-step').textContent=Math.min(12,Math.floor(t))+' / 12초';
+}
+function fallbackIntro(){
+ if($('intro').hidden||fallbackTimer)return;
+ const v=$('intro-video');v.pause();v.hidden=true;
+ $('intro-art').hidden=false;$('video-toggle').textContent='일시정지';let at=0,last=performance.now(),paused=false;sceneIndex=-1;drawIntro(at);
+ $('video-toggle').onclick=()=>{paused=!paused;$('video-toggle').textContent=paused?'재생':'일시정지';};
+ fallbackTimer=setInterval(()=>{const now=performance.now();if(!paused)at+=(now-last)/1000;last=now;drawIntro(at);if(at>=sceneStops[2])start()},125);
+}
+function start(focus=true){
+ clearInterval(fallbackTimer);fallbackTimer=0;$('video-toggle').onclick=null;$('intro-video').pause();
+ st.started=true;st.introVersion=2;save();$('intro').hidden=true;$('case-game').hidden=false;document.querySelector('.stamp').hidden=false;lobby(focus);drawCount();
+}
 function lobby(focus=true){
  const old=selected;selected='';
  for(const id of ['tools','transcript','composer','seats','role'])$(id).hidden=true;
  for(const id of ['people','lobby-copy'])$(id).hidden=false;
- $('case-art').src='cast.webp';$('case-art').alt='전시장 응접실에 앉은 세 용의자';$('scene-location').textContent='21:23 · 응접실';$('solved-lobby').hidden=!st.done;
+ $('stage').dataset.mode='lobby';$('scene-location').textContent='21:23 · 응접실';$('solved-lobby').hidden=!st.done;
  if(focus)(old?$('people').querySelector('[data-id="'+old+'"]'):$('lobby-heading'))?.focus({preventScroll:true});
 }
 function interview(id){
  selected=id;for(const name of ['tools','transcript','composer','seats','role'])$(name).hidden=false;
  for(const name of ['people','lobby-copy'])$(name).hidden=true;
- const p=people[id];$('role').textContent=p.name+' · '+p.job;$('case-art').alt='응접실에 앉은 '+p.name;$('case-art').src='person-'+id+'.webp';$('scene-location').textContent='개별 심문';
+ const p=people[id],i=ids.indexOf(id),world=$('cast-world');
+ world.style.setProperty('--pan-x',([100/3,0,-100/3][i%3]*3.12)+'%');
+ world.style.setProperty('--pan-y',((i<3?26:-24)*3.12)+'%');
+ $('stage').dataset.mode='interview';
+ $('role').textContent=p.name+' · '+p.job;$('scene-location').textContent='개별 심문';
  $('person-tab').textContent='심문 · '+p.name;
  const prompts=['정전 때 어디에 있었나요?','윤태오와 어떤 사이였나요?','CCTV 확인해도 되나요?','마이크에 뭐가 녹음됐나요?','감정서를 봤나요?'];
- $('quick').replaceChildren(...prompts.slice(0,3).map(q=>btn(q,()=>ask(q))),btn(id==='ji'?prompts[4]:prompts[3],()=>ask(id==='ji'?prompts[4]:prompts[3])));
+ $('quick').replaceChildren(...prompts.slice(0,3).map(q=>btn(q,()=>ask(q))),btn(['ji','jeong','bak','oh'].includes(id)?prompts[4]:prompts[3],()=>ask(['ji','jeong','bak','oh'].includes(id)?prompts[4]:prompts[3])));
  $('question').value='';drawChat();$('interview-heading').focus({preventScroll:true});
 }
 function respond(id,q,seen){
  const p=people[id];
  if(id==='min'&&seen.includes('mic')&&seen.includes('lobby')&&/증거|진술|거짓|모순|녹취/.test(q))return ['제가 그 사람을 만난 건 맞아요. 로비 방송이 들리면 제가 거기 있었다고 믿을 줄 알았어요.',[]];
  if(/cctv|카메라|영상|화면|캠/i.test(q))return [p.cam,['camera']];
- if(/감정서|서류|계약|원본|사본|동기|번호/.test(q))return [p.docs,id==='ji'?['docs']:id==='han'?['schedule']:[]];
+ if(/감정서|서류|계약|원본|사본|동기|번호/.test(q))return [p.docs,id==='ji'?['docs']:id==='han'?['schedule']:id==='bak'?['gate']:id==='jeong'?['audit']:[]];
  if(/마이크|녹음|녹취|방송|오디오|소리|안내|재생|목소리/.test(q))return [p.audio,id==='han'?['mic','schedule']:[]];
  if(/정전|어디|알리바이|위치|시간|있었|21:17/.test(q))return [p.where,['camera']];
  if(/윤태오|윤 선생|피해|관계|사이|알던|아는/.test(q))return [p.who,[]];
@@ -84,9 +133,15 @@ function collect(id){if(!st.seen.includes(id)){st.seen.push(id);save();drawCount
 function showRecord(id){activeRecord=id;$('record-title').textContent=records[id].title;$('record-body').textContent=records[id].body;$('record-status').textContent=st.seen.includes(id)?'이미 증거함에 있어요.':'';$('save-record').disabled=st.seen.includes(id);open('record')}
 function showCamera(){$('cam-content').hidden=!st.cam;$('cam-lock').hidden=st.cam;drawCamera();open('cameras')}
 function drawCamera(){
- const [time,desc,src]=times[Number($('cam-time').value)];
- $('cam-art').hidden=!src;if(src)$('cam-art').src=src;
- $('cam-osd').textContent=times[Number($('cam-time').value)][4]+' · '+time;$('cam-desc').textContent=desc;$('cam-status').textContent='';
+ const c=cameraData[activeCamera],i=Number($('cam-time').value),[desc,src]=c.frames[i];
+ const frame=$('cam-frame');frame.dataset.view=activeCamera;frame.dataset.phase=(i>0&&i<4)?'outage':'lit';
+ $('cam-art').classList.remove('cam-change');void $('cam-art').offsetWidth;$('cam-art').classList.add('cam-change');
+ $('cam-selected').textContent=times[i];$('cam-time').setAttribute('aria-valuetext',times[i]);
+ $('cam-prev').disabled=i===0;$('cam-next').disabled=i===times.length-1;
+ for(const b of $('cam-ticks').children)b.setAttribute('aria-current',Number(b.dataset.i)===i?'true':'false');
+ for(const b of document.querySelectorAll('[data-camera]'))b.setAttribute('aria-pressed',String(b.dataset.camera===activeCamera));
+ $('cam-art').hidden=!src;if(src&&$('cam-art').getAttribute('src')!==src)$('cam-art').src=src;
+ $('cam-osd').textContent=c.label+' · '+times[i];$('cam-desc').textContent=desc;$('cam-status').textContent='';
 }
 function showEvidence(){
  $('evidence-list').replaceChildren(...(st.seen.length?st.seen.map(id=>{const a=el('article');a.append(el('strong',records[id].title),el('p',records[id].body));return a}):[el('p','아직 저장한 증거가 없어요. 진술을 듣고 관련 자료를 직접 확인해 보세요.')]));
@@ -102,17 +157,33 @@ function showReport(){
  $('proof').replaceChildren(...(st.seen.length?st.seen.map(id=>{const label=el('label');const box=el('input');box.type='checkbox';box.value=id;label.append(box,document.createTextNode(' '+records[id].title));return label}):[el('p','저장한 증거가 없습니다.')]));
  }open('report')
 }
-for(const id of ids){const p=people[id],b=btn('',()=>interview(id));b.dataset.id=id;b.setAttribute('aria-label',p.name+' 심문');const label=el('span','','seat');label.append(el('strong',p.name),el('small',p.job));b.append(label);$('people').append(b);$('note-person').add(new Option(p.name,id));$('verdict-person').add(new Option(p.name,id));}
-for(const [i,t] of times.entries())$('cam-time').add(new Option(t[0],i));
-$('next').addEventListener('click',()=>{if(sceneIndex<2){sceneIndex++;drawIntro()}else start()});$('skip').addEventListener('click',()=>start());$('replay').addEventListener('click',showIntro);
+for(const id of ids){const p=people[id],b=btn('',()=>interview(id));const cell=el('div'),img=el('img');img.alt='';img.src='person-'+id+'.webp';cell.append(img);$('cast-world').append(cell);b.dataset.id=id;b.setAttribute('aria-label',p.name+' 심문');const label=el('span','','seat');label.append(el('strong',p.name),el('small',p.job));b.append(label);$('people').append(b);$('note-person').add(new Option(p.name,id));$('verdict-person').add(new Option(p.name,id));}
+function goCameraTime(i){$('cam-time').value=String(Math.max(0,Math.min(times.length-1,i)));drawCamera();}
+for(const [i,t] of times.entries()){const b=btn(t,()=>goCameraTime(i));b.dataset.i=String(i);$('cam-ticks').append(b);}
+$('cam-prev').addEventListener('click',()=>goCameraTime(Number($('cam-time').value)-1));
+$('cam-next').addEventListener('click',()=>goCameraTime(Number($('cam-time').value)+1));
+for(const b of document.querySelectorAll('[data-camera]'))b.addEventListener('click',()=>{activeCamera=b.dataset.camera;drawCamera();});
+const video=$('intro-video');
+video.addEventListener('timeupdate',()=>{if(!$('intro').hidden&&!video.hidden)drawIntro(video.currentTime);});
+video.addEventListener('ended',()=>{if(!$('intro').hidden)start();});
+video.addEventListener('error',fallbackIntro);
+const syncVideo=()=>{if(video.hidden)return;$('video-toggle').textContent=video.paused?'영상 재생':'일시정지';};
+video.addEventListener('play',syncVideo);video.addEventListener('pause',syncVideo);
+$('video-toggle').addEventListener('click',()=>{if(video.hidden)return;if(video.paused)Promise.resolve(video.play()).catch(fallbackIntro);else video.pause();});
+$('skip').addEventListener('click',()=>start());$('replay').addEventListener('click',()=>showIntro());
 $('seats').addEventListener('click',()=>lobby());$('person-tab').addEventListener('click',()=>$('interview-heading').focus({preventScroll:true}));
 $('ask').addEventListener('submit',e=>{e.preventDefault();ask($('question').value);$('question').value='';});
 $('note-person').addEventListener('change',e=>setNote(e.target.value));$('memo').addEventListener('input',e=>{if(noteWho){st.notes[noteWho].text=e.target.value;save();$('note-status').textContent='저장했어요.';}});
-$('cam-time').addEventListener('change',drawCamera);$('cam-save').addEventListener('click',()=>{$('cam-status').textContent=times[Number($('cam-time').value)][3]?(collect('lobby')?'로비 CCTV 기록을 증거로 저장했어요.':'이미 증거함에 있어요.'):'이 시각에는 저장할 단서가 없어요. 다른 시각을 확인하세요.';});
+$('cam-time').addEventListener('input',drawCamera);$('cam-save').addEventListener('click',()=>{$('cam-status').textContent=cameraData[activeCamera].frames[Number($('cam-time').value)][2]?(collect('lobby')?'로비 CCTV 기록을 증거로 저장했어요.':'이미 증거함에 있어요.'):'이 시각에는 저장할 단서가 없어요. 다른 시각을 확인하세요.';});
 $('save-record').addEventListener('click',()=>{if(activeRecord){collect(activeRecord);$('save-record').disabled=true;$('record-status').textContent='증거로 저장했어요.';}});
 $('verdict').addEventListener('submit',e=>{e.preventDefault();const proof=[...$('proof').querySelectorAll('input:checked')].map(x=>x.value).filter(x=>st.seen.includes(x));const msg=solve($('verdict-person').value,proof);if(msg){$('result').textContent=msg;return}st.done=true;st.finalDocs=proof.includes('docs');save();drawEnding();});
-$('reset').addEventListener('click',()=>{if(confirm('이 사건의 심문 기록과 노트를 지울까요? 프롤로그 진행은 남습니다.')){st=empty();selected='';save();$('brief').close();$('verdict').reset();$('cam-time').value='0';showIntro();}});
+$('reset').addEventListener('click',()=>{if(confirm('이 사건의 심문 기록과 노트를 지울까요? 프롤로그 진행은 남습니다.')){st=empty();selected='';save();$('brief').close();$('verdict').reset();$('cam-time').value='0';activeCamera='gallery';showIntro();}});
 const handlers={notes:()=>showNotes(),cameras:showCamera,evidence:showEvidence,report:showReport,brief:()=>open('brief')};
 for(const n of document.querySelectorAll('[data-dialog]'))n.addEventListener('click',()=>handlers[n.dataset.dialog]());
 for(const n of document.querySelectorAll('[data-close]'))n.addEventListener('click',()=>n.closest('dialog').close());
-if(st.started)start(false);else drawIntro();
+const full=$('fullscreen');
+if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){
+ full.hidden=false;full.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{full.title='이 브라우저에서 전체 화면을 열 수 없어요.';}});
+ document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement?'전체 화면 종료':'전체 화면';});
+}
+if(st.started&&st.introVersion>=2)start(false);else showIntro(false);
