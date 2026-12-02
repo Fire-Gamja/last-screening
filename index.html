@@ -19,8 +19,14 @@ dialog{width:min(530px,calc(100% - 24px));max-height:calc(100dvh - 26px);overflo
 /* Clues and notebook */
 .line .bubble-tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.line .bubble-tools button{background:#241813;border:1px solid #8d6c47;color:#f5d5a3;border-radius:4px;font-size:.71rem;line-height:1.3;padding:4px 6px;min-height:28px;white-space:normal;text-align:left}.line .bubble-tools button.clue{border-color:#c7a66b;background:#47341e;color:#ffe6b6}.line .bubble-tools button.clue.seen{background:#26352d;border-color:#57715d;color:#cae8c7}.note-people button{font-size:.86rem;min-height:35px}.note-list{display:grid;gap:6px;margin:8px 0 13px}.note-list button{text-align:left;overflow-wrap:anywhere;white-space:pre-wrap}.note-list button small{display:block;color:var(--muted);margin-bottom:3px}.note-list button[aria-pressed=true] small{color:#463323}.note-form{border-top:1px solid var(--edge);padding-top:8px}.note-form h3{font-size:1rem;margin:0 0 6px}.note-form textarea,.note-form input[type=time]{font:inherit;color:var(--ink);background:#180f0d;border:1px solid var(--edge);border-radius:6px;padding:7px}.note-form textarea{width:100%;resize:vertical;min-height:63px}.note-quote{border-left:2px solid var(--gold);margin:5px 0 8px;padding-left:9px;color:#ebcfa5;white-space:pre-wrap;overflow-wrap:anywhere}.note-time-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:5px 0 8px}.note-time-row select{max-width:100%}.note-actions button{font-size:.85rem}.note-form [role=status]{margin:6px 0 0}.tools button{font-size:clamp(.68rem,1.4vw,.84rem)}
 @media(max-width:420px) and (orientation:portrait){.top h1{font-size:1rem}.tools{gap:3px}.tools button{font-size:.67rem;padding:4px 5px}.top .tag{font-size:.53rem}}
+/* Notebook spacing and surveillance viewer */
+.note-people,.note-actions{display:flex;flex-wrap:wrap;gap:8px}.note-time-row{column-gap:10px;row-gap:8px}
+#cctv-panel{width:min(760px,calc(100% - 20px));padding:13px 15px}.cctv-intro{margin:0 0 9px}.cctv-monitor{position:relative;isolation:isolate;overflow:hidden;border:1px solid #657365;background:#17241f;border-radius:8px;aspect-ratio:16/9;max-height:min(44dvh,396px)}.cctv-monitor svg{display:block;width:100%;height:100%;object-fit:cover}.cctv-monitor::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#050b0d26 0 1px,transparent 1px 4px);pointer-events:none;opacity:.78}.cam-osd{position:absolute;z-index:2;inset:8px 9px auto;display:flex;gap:7px;justify-content:space-between;color:#e1ffe1;text-shadow:0 1px 4px #04100a;font:700 .68rem/1.3 ui-monospace,monospace}.cam-label{padding:4px 6px;border-radius:3px;background:#101b15d9}.cam-sim{position:absolute;z-index:2;left:9px;bottom:8px;color:#d0f0d0;font-size:.61rem}
+.cctv-status{margin:6px 0 8px;color:#e5d9bf;min-height:1.45em;font-size:.85rem}.cam-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px}.cam-controls button{min-width:40px;min-height:36px;padding:4px 8px}.cam-controls select{width:100%;min-height:36px;padding:4px 8px}.cam-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:7px 0}.cam-grid button{min-width:0;padding:4px 1px;position:relative;font-size:.76rem;min-height:31px}.cam-grid button[data-marked=true]::after{content:'';width:4px;height:4px;border-radius:50%;position:absolute;top:3px;right:4px;background:#c5d4b4}.cam-grid button[aria-pressed=true][data-marked=true]::after{background:#514433}
+.cam-save{display:flex;gap:8px;flex-wrap:wrap}.cam-save button{font-size:.82rem;padding:5px 8px;min-height:32px}.cam-confirm{margin:5px 0 0;font-size:.82rem;min-height:1.4em}.cam-actor[data-direction=enter]{animation:walk-in .7s ease-out both}.cam-actor[data-direction=leave]{animation:walk-out .8s ease-out both}@keyframes walk-in{from{opacity:.35;transform:translate(116px,5px)}to{opacity:1;transform:translate(0,0)}}@keyframes walk-out{from{opacity:.38;transform:translate(-45px,-17px)}to{opacity:1;transform:translate(0,0)}}@media(prefers-reduced-motion:reduce){.cam-actor{animation:none!important}}@media(max-width:510px){.cam-grid{display:none}.cam-controls{margin-bottom:8px}.cam-confirm{font-size:.76rem}.tools{flex-basis:min(100%,315px)}}
+@media(orientation:landscape) and (max-height:475px){#cctv-panel{max-height:calc(100dvh - 16px)}.cctv-monitor{max-height:40dvh}.cctv-intro{font-size:.76rem;margin-bottom:5px}.cctv-status{margin:4px 0}.cam-confirm{font-size:.76rem}}
 </style></head><body><main class="shell" id="game" data-mode="auditorium">
-<header class="top"><div><div class="tag">CASE 01 / 폐관 직후</div><h1>마지막 상영</h1></div><nav class="tools" aria-label="수사 도구"><button type="button" data-open="case">사건 개요</button><button type="button" data-open="notes-panel">수사 노트</button><button type="button" data-open="records-panel">증거 <span id="count"></span></button><button type="button" class="primary" data-open="report-panel">수사 보고</button></nav></header>
+<header class="top"><div><div class="tag">CASE 01 / 폐관 직후</div><h1>마지막 상영</h1></div><nav class="tools" aria-label="수사 도구"><button type="button" data-open="case">사건 개요</button><button type="button" data-open="notes-panel">수사 노트</button><button type="button" data-open="cctv-panel">CCTV 확인</button><button type="button" data-open="records-panel">증거 <span id="count"></span></button><button type="button" class="primary" data-open="report-panel">수사 보고</button></nav></header>
 <div class="stage">
 <section class="transcript" aria-labelledby="interview"><h2 id="interview" tabindex="-1">심문 기록</h2><div id="log" class="log" role="log" aria-label="현재 심문 기록" aria-live="polite"></div></section>
 <section class="scene" id="scene" aria-label="영화관 객석">
@@ -36,6 +42,27 @@ dialog{width:min(530px,calc(100% - 24px));max-height:calc(100dvh - 26px);overflo
 </div>
 <div class="composer"><form id="chat" class="input"><label class="sr" for="question">심문 질문</label><input type="text" id="question" maxlength="180" autocomplete="off" enterkeyhint="send" placeholder="용의자에게 질문하세요" required><button class="primary" type="submit">전송</button></form><div id="quick" class="row quick" aria-label="질문 예시"></div><div class="opening-note" id="opening-note"><strong>심문할 인물을 고르세요</strong><span>마지막 상영 직전, 영사실에서 16mm 원본 필름이 사라졌습니다.</span></div></div>
 <dialog id="case" aria-labelledby="case-title"><div class="dialog-head"><h2 id="case-title">사건 개요</h2><button type="button" data-close>닫기</button></div><p class="case-text">폐관을 앞둔 작은 영화관. 마지막 상영 직전, 영사실에서 16mm 원본 필름이 사라졌다. 21:05에는 있었고 21:13에는 사라졌다. 그사이 로비에서는 한 직원의 목소리가 방송됐다.</p><p class="muted">용의자의 말에서 확인할 곳을 찾아보세요. 직접 조사한 기록만 증거함에 남아요.</p><p class="muted">규칙 기반 대화 · 진행은 이 브라우저에 저장됩니다.</p><button type="button" id="check-duty">당직 기록 확인</button> <button id="reset" type="button">처음부터</button></dialog>
+<dialog id="cctv-panel" aria-labelledby="cctv-title">
+<div class="dialog-head"><h2 id="cctv-title">CCTV 확인</h2><button type="button" data-close>닫기</button></div>
+<p id="cctv-locked" class="muted">아직 확인할 카메라를 찾지 못했어요. 용의자에게 영사실 주변 상황을 물어보세요.</p>
+<div id="cctv-view" hidden>
+<p class="muted cctv-intro">시각을 골라 영사실 복도를 살펴보고, 출입을 보여주는 장면 두 개를 표시하세요.</p>
+<div class="cctv-monitor" id="cctv-monitor" role="img" aria-label="영사실 복도 CCTV"><svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="cam-wall" x2="0" y2="1"><stop stop-color="#556955"/><stop offset="1" stop-color="#2a372c"/></linearGradient><linearGradient id="cam-floor" x2="0" y2="1"><stop stop-color="#45524a"/><stop offset="1" stop-color="#202c29"/></linearGradient><radialGradient id="cam-fall"><stop stop-color="#bdd5ab" stop-opacity=".18"/><stop offset="1" stop-color="#07120f" stop-opacity=".68"/></radialGradient>
+<g id="cam-person-shape"><ellipse cx="48" cy="166" rx="48" ry="13" fill="#121b17" opacity=".67"/><path d="M21 106l-15 53 12 6 20-35 13 34 16-1-7-57z" fill="#26372e" stroke="#111e19" stroke-width="3"/><path d="M8 157-3 165q-4 8 17 7l8-6m27-3 2 9h22q7-6-6-11z" fill="#15201a"/><path d="M23 54q13-10 28-3 13 4 19 23l-6 44q-25 12-48-3l2-56z" fill="#6c7870" stroke="#27342b" stroke-width="3"/><path d="M59 58q15 14 19 29l21 13-5 8-29-9-18-28" fill="#56675d" stroke="#2a3b32" stroke-width="3"/><path d="m93 102 12 1 3 5-12 1" fill="#a8b4a0"/><path d="M21 34q-3-24 17-30 25-3 28 19l-7 22-13 10-21-9z" fill="#aab5a1" stroke="#334237" stroke-width="2"/><path d="M24 47q-15-22-4-35 10-13 29-12 22 3 21 21l-13-3-8 24-11 9z" fill="#283c32"/><path d="M58 28h5" stroke="#323e35" stroke-width="2"/><path d="M19 117q20 3 38 0" stroke="#adbfaa" opacity=".22" fill="none" stroke-width="2"/></g>
+<g id="cam-cart-shape"><path d="M0 16v-51q0-8-10-8h-10" fill="none" stroke="#a1ac9a" stroke-width="5"/><path d="M1-13 74-7 82 45 8 42Z" fill="#69776c" stroke="#29382f" stroke-width="3"/><path d="M6-5 72 2M5 27l74 5" stroke="#a2b3a0" opacity=".45" stroke-width="2"/><path d="m6 43 78 4" stroke="#b4c4b0" stroke-width="4"/><circle cx="19" cy="49" r="9" fill="#1a241e"/><circle cx="68" cy="51" r="9" fill="#1a241e"/></g></defs>
+<path fill="#1a2722" d="M0 0h960v540H0z"/><path fill="url(#cam-floor)" d="M0 466 514 319l446 96v125H0Z"/><path fill="url(#cam-wall)" d="M0 0 539 102l-25 217L0 466Z"/><path fill="#394a3f" d="M539 102 960 0v415l-446-96z"/><path fill="#22322b" d="M0 0h960L539 102Z"/><path fill="#263b30" d="M474 123h104v202l-64-7-40 11z"/><path d="M452 114l131-1m-77-27v-23" stroke="#5a705c" opacity=".6" stroke-width="5"/>
+<path d="M0 466 514 319l446 96M0 413l515-111 445 81M0 381l517-91 443 72" fill="none" stroke="#869783" opacity=".25" stroke-width="3"/><path d="M0 526 514 319M206 540l308-221m-104 221 104-221m100 221L514 319m306 221L514 319M960 507 514 319M0 493l960-3m-751-58 613-1M352 379h359" stroke="#92a28e" opacity=".23" fill="none" stroke-width="2"/>
+<path d="m183 138 173 35-6 220-168 47z" fill="#22342b" stroke="#a4b49e" stroke-width="7"/><path d="m205 176 124 17-4 172-121 33z" fill="#3c5245" stroke="#667b66" stroke-width="4"/><path d="m213 184 107 15-2 62-106 4z" fill="#172821"/><path d="M284 310l24-4" stroke="#9eaa95" stroke-width="6" stroke-linecap="round"/><path d="m224 127 106 19-1 25-105-20z" fill="#91a68c"/><text x="233" y="145" transform="rotate(10 230 140)" font-family="system-ui,sans-serif" font-weight="700" font-size="15" fill="#152820">영사실</text><path d="M627 141l228-74v235l-233-19z" fill="#33473b" stroke="#607760" stroke-width="6"/><path d="m660 151 154-41v160l-156-10z" fill="#263a31"/><path d="m680 167 119-28m-119 44 119-23m-119 40 119-18m-119 34 119-11m-119 27 119-7" stroke="#70806e" stroke-width="2" opacity=".58"/>
+<path d="M64 45h57l29 14H82Zm667 28 53-14h47l-67 21Z" fill="#d1e1bc" opacity=".64"/><path d="M0 0h960v540H0Z" fill="url(#cam-fall)"/>
+<g id="cam-enter" class="cam-actor" hidden data-direction="enter"><g transform="translate(327 256) scale(.97)"><use href="#cam-person-shape" transform="translate(130 0) scale(-1 1)"/><use href="#cam-cart-shape" x="-58" y="121"/></g><path d="M391 407h-43l8-7m-8 7 8 7" stroke="#d5f2cf" fill="none" stroke-width="3" opacity=".6"/></g>
+<g id="cam-leave" class="cam-actor" hidden data-direction="leave"><g transform="translate(442 264) scale(1.04)"><use href="#cam-person-shape"/><use href="#cam-cart-shape" x="107" y="111"/></g><path d="M565 419h50l-9-8m9 8-9 8" stroke="#d5f2cf" fill="none" stroke-width="3" opacity=".6"/></g></svg><div class="cam-osd" aria-hidden="true"><span class="cam-label">CAM 01 · 영사실 복도</span><span id="cam-clock" class="cam-label">21:05</span></div><span class="cam-sim" aria-hidden="true">사건 기록 시각 재현</span></div>
+<p id="cam-status" class="cctv-status" aria-live="polite"></p>
+<div class="cam-controls"><button type="button" id="cam-prev" aria-label="이전 시각">‹</button><label for="cam-time" class="sr">CCTV 시각 선택</label><select id="cam-time" aria-label="CCTV 시각 선택"></select><button type="button" id="cam-next" aria-label="다음 시각">›</button></div>
+<div id="cam-grid" class="cam-grid" aria-label="CCTV 시각 바로가기"></div>
+<div class="cam-save"><button id="cam-mark" type="button">장면 표시</button><button id="cam-save" type="button" class="primary">증거로 저장</button><button id="cam-record" type="button" hidden>증거함에서 보기</button></div>
+<p id="cam-confirm" class="muted cam-confirm" role="status"></p>
+</div></dialog>
 <dialog id="records-panel" aria-labelledby="records"><div class="dialog-head"><h2 id="records">증거 기록</h2><button type="button" data-close>닫기</button></div><p id="evidence-help" class="muted">아직 발견한 증거가 없어요. 심문에서 나온 단서나 사건 개요부터 조사해 보세요.</p><div id="evidence" class="evidence"></div><div id="paper" class="paper" aria-live="polite" hidden></div></dialog>
 <dialog id="notes-panel" aria-labelledby="notes-title"><div class="dialog-head"><h2 id="notes-title">수사 노트</h2><button type="button" data-close>닫기</button></div>
 <div id="note-people" class="row note-people" aria-label="용의자별 노트"></div><p class="muted">남기고 싶은 진술은 말풍선에서 담고, 내 추리는 자유롭게 적어요. 메모는 증거와 별개예요.</p>
@@ -48,7 +75,7 @@ dialog{width:min(530px,calc(100% - 24px));max-height:calc(100dvh - 26px);overflo
 'use strict';
 const people={seo:{name:'한서진',role:'상영 진행 담당',first:'9시 10분에 제 안내방송 들으셨죠? 저는 로비에 있었어요.'},yun:{name:'강유나',role:'감독',first:'쉬는 시간에도 상영관에 있었어요.'},do:{name:'박도윤',role:'영사기사',first:'뒷문에서 짐을 받고 있었습니다.'}};
 const evidence={time:{title:'01. 영사실 당직 기록',body:'21:05 · 당직자가 선반 위의 원본 릴을 확인했다. 사진에도 릴과 케이스 라벨이 남아 있다.\n21:13 · 당직자가 다시 확인했을 때 릴은 없었다.'},cam:{title:'02. 영사실 복도 CCTV',body:'복도 카메라는 영사실 유일한 출입문을 온전히 비춘다.\n21:08 · 한서진이 회색 장비 카트를 끌고 들어갔다.\n21:11 · 한서진이 같은 카트를 끌고 나왔다.\n21:05 이후 21:13 전까지 이 문을 통과한 다른 사람은 없다.'},pa:{title:'03. 로비 방송 제어 기록',body:'파일: closing_2110.wav\n20:40 · 한서진 계정으로 등록.\n21:10 · 예약 재생 완료. 생방송이 아닌 녹음 파일이다. CCTV와 방송 장비의 기준 시각은 같다.'},call:{title:'04. 강유나 휴대전화 통화 내역',body:'21:06–21:12 · 개인 통화. 통화 시각은 확인되지만 기록에 장소는 남지 않는다.'},cargo:{title:'05. 뒷문 인수 기록',body:'21:06–21:12 · 박도윤이 뒷문에서 장비를 인수했다. 기사와 박도윤의 서명이 함께 남아 있다.'},cart:{title:'06. 회색 장비 카트 수색',body:'카트 안쪽 천 주머니에서 사라진 원본 릴을 발견했다. 릴의 라벨 번호는 당직 사진에 찍힌 번호와 일치한다.'}};
-const fresh=()=>({who:'seo',seen:[],active:'',chat:{seo:[],yun:[],do:[]},notes:{seo:[],yun:[],do:[]},done:false});
+const fresh=()=>({who:'seo',seen:[],active:'',chat:{seo:[],yun:[],do:[]},notes:{seo:[],yun:[],do:[]},cctvAccess:false,cctvMarks:[],done:false});
 const key='last-screening-case-01-v1';
 let selected=null;
 let st=fresh();try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&people[saved.who]&&Array.isArray(saved.seen)&&Object.keys(people).every(id=>Array.isArray(saved.chat?.[id])))st={...fresh(),...saved,seen:saved.seen.filter(id=>Object.hasOwn(evidence,id)),notes:Object.fromEntries(Object.keys(people).map(id=>[id,Array.isArray(saved.notes?.[id])?saved.notes[id]:[]]))};}catch(e){}
@@ -63,6 +90,7 @@ const profiles={
 const clueLabels={time:'당직 기록 확인',cam:'복도 CCTV 확인',pa:'방송실 기록 확인',call:'통화 기록 확인',cargo:'인수 서명 확인',cart:'회색 카트 수색'};
 function leadFor(who,q,seen){
  const lower=q.toLowerCase();
+ if(/cctv|카메라|감시카메라/.test(lower))return 'cam';
  if(who==='seo'&&seen.includes('cam')&&/카트|수레|짐|케이블/.test(q))return 'cart';
  if((who==='seo'||who==='do')&&/cctv|카메라|영상|출입|복도|영사실/.test(lower))return 'cam';
  if((who==='seo'||who==='do'||who==='yun')&&/방송|녹음|재생|목소리|마이크/.test(q))return 'pa';
@@ -89,7 +117,7 @@ function reply(who,q,seen){
  if(who==='yun'){
   if(/전화|통화|계단|같이|증인|본 사람|누구와|누구랑/.test(q)||where&&has('call'))return '사실 뒤쪽 계단에 있었어요. 9시 6분부터 12분까지 개인 전화를 받았어요. 작품 얘기는 하고 싶지 않아서 숨겼어요.';
   if(pa)return '상영관 뒤쪽에서 서진 씨 목소리가 들렸어요. 직접 본 건 아니에요. 방송이 나간 시각은 방송실에서 확인해 보세요.';
-  if(cam)return '그 사이 영사실에는 들어가지 않았어요.';
+  if(cam)return '그 사이 영사실에는 들어가지 않았어요. 복도 카메라를 확인해 보세요.';
   if(where)return '쉬는 시간에는 상영관에 있었어요. 따로 저를 본 사람이 있는지는 모르겠어요.';
  }
  if(who==='do'){
@@ -99,7 +127,7 @@ function reply(who,q,seen){
  }
  return '그 질문에는 제가 아는 게 없어요. 그날 어디에 있었는지, 방송이나 영사실 얘기라면 답할 수 있어요.';
 }
-function ask(q){q=q.trim();if(!q||!selected)return;st.chat[selected].push([q,reply(selected,q,st.seen),leadFor(selected,q,st.seen)]);st.chat[st.who]=st.chat[st.who].slice(-35);save();drawChat();}
+function ask(q){q=q.trim();if(!q||!selected)return;const lead=leadFor(selected,q,st.seen);if(lead==='cam')st.cctvAccess=true;st.chat[selected].push([q,reply(selected,q,st.seen),lead]);st.chat[st.who]=st.chat[st.who].slice(-35);save();drawChat();}
 function line(name,msg,player,lead){
  const bubble=document.createElement('div');bubble.className=player?'line player':'line';const nameEl=document.createElement('strong');nameEl.textContent=name;bubble.append(nameEl,document.createTextNode(msg));
  if(!player){
@@ -107,7 +135,7 @@ function line(name,msg,player,lead){
   const pinned=st.notes[who].some(n=>n.quote===msg);
   const mark=button(pinned?'노트 보기':'노트에 담기',()=>openNotes(who,msg));tools.append(mark);
   if(lead&&Object.hasOwn(evidence,lead)){
-   const seen=st.seen.includes(lead),b=button(seen?'증거 다시 보기 · '+clueLabels[lead]:'조사 · '+clueLabels[lead],()=>discover(lead));b.className=seen?'clue seen':'clue';tools.append(b);
+   const seen=st.seen.includes(lead),b=button(lead==='cam'?'CCTV 화면 열기':seen?'증거 다시 보기 · '+clueLabels[lead]:'조사 · '+clueLabels[lead],()=>discover(lead));b.className=seen?'clue seen':'clue';tools.append(b);
   }
   bubble.append(tools);
  }
@@ -138,11 +166,51 @@ function drawChat(){
  for(const [q,a,lead] of st.chat[selected])log.append(line('나',q,true),line(person.name,a,false,lead));log.scrollTop=log.scrollHeight;
 }
 function discover(id){
+ if(id==='cam'){openCctv();return;}
  if(!Object.hasOwn(evidence,id)||id==='cart'&&!st.seen.includes('cam'))return;
  if(!st.seen.includes(id))st.seen.push(id);
  inspect(id);
  if($('case').open)$('case').close();
  if(!$('records-panel').open)$('records-panel').showModal();
+ if(selected)drawQuick();
+}
+const camTimes=Array.from({length:9},(_,i)=>'21:'+String(i+5).padStart(2,'0'));
+const camScenes={ '21:08':{actor:'cam-enter',caption:'한서진이 회색 카트를 끌고 영사실로 들어갑니다.'},'21:11':{actor:'cam-leave',caption:'한서진이 같은 카트를 끌고 영사실에서 나옵니다.'} };
+const hasCctv=()=>st.cctvAccess||st.seen.includes('cam')||Object.values(st.chat).some(chat=>chat.some(entry=>entry[2]==='cam'));
+const cctvProof=marks=>marks.length===2&&Object.keys(camScenes).every(time=>marks.includes(time));
+let camIndex=0;
+function openCctv(){
+ const access=hasCctv();
+ $('cctv-locked').hidden=!!access;$('cctv-view').hidden=!access;
+ if(access)drawCctv();
+ if(!$('cctv-panel').open)$('cctv-panel').showModal();
+}
+function setCam(index){camIndex=Math.max(0,Math.min(camTimes.length-1,index));drawCctv();}
+function drawCctv(){
+ const time=camTimes[camIndex],event=camScenes[time],caption=event?.caption??'이 장면에는 복도를 지나가는 사람이 보이지 않습니다.';
+ $('cam-time').value=time;$('cam-clock').textContent=time;$('cam-status').textContent=caption;
+ $('cctv-monitor').setAttribute('aria-label',time+' 영사실 복도 CCTV. '+caption);
+ for(const id of ['cam-enter','cam-leave'])$(id).toggleAttribute('hidden',event?.actor!==id);
+ for(const b of $('cam-grid').children){b.setAttribute('aria-pressed',String(b.dataset.time===time));b.dataset.marked=String(st.cctvMarks.includes(b.dataset.time));}
+ $('cam-prev').disabled=camIndex===0;$('cam-next').disabled=camIndex===camTimes.length-1;
+ const saved=st.seen.includes('cam');
+ $('cam-mark').textContent=st.cctvMarks.includes(time)?'표시 해제':'장면 표시';
+ $('cam-mark').setAttribute('aria-pressed',String(st.cctvMarks.includes(time)));
+ $('cam-mark').disabled=saved;$('cam-save').disabled=saved||st.cctvMarks.length!==2;$('cam-record').hidden=!saved;
+ $('cam-confirm').textContent=saved?'복도 CCTV가 증거함에 저장되어 있어요.':st.cctvMarks.length?'표시한 시각: '+[...st.cctvMarks].sort().join(' · '):'표시한 장면이 없어요.';
+}
+function markCam(){
+ if(!hasCctv()||st.seen.includes('cam'))return;
+ const time=camTimes[camIndex];
+ if(st.cctvMarks.includes(time))st.cctvMarks=st.cctvMarks.filter(t=>t!==time);
+ else if(st.cctvMarks.length<2)st.cctvMarks.push(time);
+ else {$('cam-confirm').textContent='장면은 두 개까지 표시할 수 있어요. 다른 시각을 표시하려면 기존 표시를 먼저 해제하세요.';return;}
+ save();drawCctv();
+}
+function recordCctv(){
+ if(!hasCctv()||st.seen.includes('cam'))return;
+ if(!cctvProof(st.cctvMarks)){$('cam-confirm').textContent='표시한 두 장면만으로는 출입을 확인하기 어려워요. 복도를 다시 살펴보세요.';return;}
+ st.seen.push('cam');inspect('cam');drawCctv();
  if(selected)drawQuick();
 }
 function inspect(id){if(!st.seen.includes(id))return;st.active=id;save();drawEvidence();}
@@ -217,6 +285,16 @@ for(const [id,item] of Object.entries(people)){
  const tab=button(item.name,()=>openNotes(id));tab.dataset.id=id;$('note-people').append(tab);
 }
 $('back-to-seats').addEventListener('click',()=>showSeats(true));
+for(const [i,time] of camTimes.entries()){
+ $('cam-time').add(new Option(time,time));
+ const b=button(time,()=>setCam(i));b.dataset.time=time;$('cam-grid').append(b);
+}
+$('cam-time').addEventListener('change',()=>setCam(camTimes.indexOf($('cam-time').value)));
+$('cam-prev').addEventListener('click',()=>setCam(camIndex-1));
+$('cam-next').addEventListener('click',()=>setCam(camIndex+1));
+$('cam-mark').addEventListener('click',markCam);
+$('cam-save').addEventListener('click',recordCctv);
+$('cam-record').addEventListener('click',()=>{if(!st.seen.includes('cam'))return;$('cctv-panel').close();inspect('cam');$('records-panel').showModal();});
 $('check-duty').addEventListener('click',()=>discover('time'));
 $('note-time').addEventListener('change',()=>{const custom=$('note-time').value==='custom';$('note-custom').hidden=!custom;if(custom)$('note-custom').focus();});
 $('note-form').addEventListener('submit',saveNote);
@@ -226,9 +304,9 @@ $('note-delete').addEventListener('click',()=>{
 });
 $('chat').addEventListener('submit',e=>{e.preventDefault();ask($('question').value);$('question').value='';});
 $('report').addEventListener('submit',e=>{e.preventDefault();if(st.done)return;const proof=Array.from($('proof').querySelectorAll('input:checked'),c=>c.value);const msg=solve($('suspect').value,proof);st.done=msg===won;save();drawResult(msg);});
-$('reset').addEventListener('click',()=>{if((st.seen.length||Object.values(st.chat).some(x=>x.length)||Object.values(st.notes).some(x=>x.length))&&!confirm('수사 진행과 노트를 지우고 처음부터 시작할까요?'))return;st=fresh();$('report').reset();$('chat').reset();save();showSeats();drawEvidence();drawResult();$('case').close();});
-for(const trigger of document.querySelectorAll('[data-open]'))trigger.addEventListener('click',()=>{if(trigger.dataset.open==='notes-panel')openNotes();else if(!$(trigger.dataset.open).open)$(trigger.dataset.open).showModal();});
-for(const id of ['records-panel','notes-panel'])$(id).addEventListener('close',()=>{if(selected)drawChat();});
+$('reset').addEventListener('click',()=>{if((st.seen.length||Object.values(st.chat).some(x=>x.length)||Object.values(st.notes).some(x=>x.length))&&!confirm('수사 진행과 노트를 지우고 처음부터 시작할까요?'))return;st=fresh();camIndex=0;$('report').reset();$('chat').reset();save();showSeats();drawEvidence();drawResult();$('case').close();});
+for(const trigger of document.querySelectorAll('[data-open]'))trigger.addEventListener('click',()=>{if(trigger.dataset.open==='notes-panel')openNotes();else if(trigger.dataset.open==='cctv-panel')openCctv();else if(!$(trigger.dataset.open).open)$(trigger.dataset.open).showModal();});
+for(const id of ['records-panel','notes-panel','cctv-panel'])$(id).addEventListener('close',()=>{if(selected)drawChat();});
 for(const trigger of document.querySelectorAll('[data-close]'))trigger.addEventListener('click',()=>trigger.closest('dialog').close());
 showSeats();drawEvidence();drawResult();
 </script></body></html>
