@@ -16,8 +16,11 @@ dialog{width:min(530px,calc(100% - 24px));max-height:calc(100dvh - 26px);overflo
 @media(orientation:landscape) and (max-height:510px){.scene-head,.scene #back-to-seats{top:5px}.scene #back-to-seats{right:5px;min-height:30px;padding:4px 7px}.scene-head{left:5px;font-size:.59rem}.opening-note{padding:0}.opening-note span{font-size:.73rem}.hotspots button{padding-bottom:8%}.hotspots button .seat-label{padding:3px 7px}.role{bottom:6px}}
 @media(max-width:759px) and (orientation:portrait){.shell[data-mode=auditorium] .scene{grid-row:1}.hotspots{padding-inline:3%}.hotspots button .seat-label{padding:4px 6px}.role{bottom:7px}.shell[data-mode=interview] .cast-art{transform:translateX(calc(50% - var(--focus-x,50%))) scale(2.15)}}
 @media(prefers-reduced-motion:reduce){.cast-art{transition:none}}
+/* Clues and notebook */
+.line .bubble-tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.line .bubble-tools button{background:#241813;border:1px solid #8d6c47;color:#f5d5a3;border-radius:4px;font-size:.71rem;line-height:1.3;padding:4px 6px;min-height:28px;white-space:normal;text-align:left}.line .bubble-tools button.clue{border-color:#c7a66b;background:#47341e;color:#ffe6b6}.line .bubble-tools button.clue.seen{background:#26352d;border-color:#57715d;color:#cae8c7}.note-people button{font-size:.86rem;min-height:35px}.note-list{display:grid;gap:6px;margin:8px 0 13px}.note-list button{text-align:left;overflow-wrap:anywhere;white-space:pre-wrap}.note-list button small{display:block;color:var(--muted);margin-bottom:3px}.note-list button[aria-pressed=true] small{color:#463323}.note-form{border-top:1px solid var(--edge);padding-top:8px}.note-form h3{font-size:1rem;margin:0 0 6px}.note-form textarea,.note-form input[type=time]{font:inherit;color:var(--ink);background:#180f0d;border:1px solid var(--edge);border-radius:6px;padding:7px}.note-form textarea{width:100%;resize:vertical;min-height:63px}.note-quote{border-left:2px solid var(--gold);margin:5px 0 8px;padding-left:9px;color:#ebcfa5;white-space:pre-wrap;overflow-wrap:anywhere}.note-time-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:5px 0 8px}.note-time-row select{max-width:100%}.note-actions button{font-size:.85rem}.note-form [role=status]{margin:6px 0 0}.tools button{font-size:clamp(.68rem,1.4vw,.84rem)}
+@media(max-width:420px) and (orientation:portrait){.top h1{font-size:1rem}.tools{gap:3px}.tools button{font-size:.67rem;padding:4px 5px}.top .tag{font-size:.53rem}}
 </style></head><body><main class="shell" id="game" data-mode="auditorium">
-<header class="top"><div><div class="tag">CASE 01 / 폐관 직후</div><h1>마지막 상영</h1></div><nav class="tools" aria-label="수사 도구"><button type="button" data-open="case">사건 개요</button><button type="button" data-open="records-panel">증거 <span id="count"></span></button><button type="button" class="primary" data-open="report-panel">수사 보고</button></nav></header>
+<header class="top"><div><div class="tag">CASE 01 / 폐관 직후</div><h1>마지막 상영</h1></div><nav class="tools" aria-label="수사 도구"><button type="button" data-open="case">사건 개요</button><button type="button" data-open="notes-panel">수사 노트</button><button type="button" data-open="records-panel">증거 <span id="count"></span></button><button type="button" class="primary" data-open="report-panel">수사 보고</button></nav></header>
 <div class="stage">
 <section class="transcript" aria-labelledby="interview"><h2 id="interview" tabindex="-1">심문 기록</h2><div id="log" class="log" role="log" aria-label="현재 심문 기록" aria-live="polite"></div></section>
 <section class="scene" id="scene" aria-label="영화관 객석">
@@ -32,47 +35,84 @@ dialog{width:min(530px,calc(100% - 24px));max-height:calc(100dvh - 26px);overflo
 </section>
 </div>
 <div class="composer"><form id="chat" class="input"><label class="sr" for="question">심문 질문</label><input type="text" id="question" maxlength="180" autocomplete="off" enterkeyhint="send" placeholder="용의자에게 질문하세요" required><button class="primary" type="submit">전송</button></form><div id="quick" class="row quick" aria-label="질문 예시"></div><div class="opening-note" id="opening-note"><strong>심문할 인물을 고르세요</strong><span>마지막 상영 직전, 영사실에서 16mm 원본 필름이 사라졌습니다.</span></div></div>
-<dialog id="case" aria-labelledby="case-title"><div class="dialog-head"><h2 id="case-title">사건 개요</h2><button type="button" data-close>닫기</button></div><p class="case-text">폐관을 앞둔 작은 영화관. 마지막 상영 직전, 영사실에서 16mm 원본 필름이 사라졌다. 21:05에는 있었고 21:13에는 사라졌다. 그사이 로비에서는 한 직원의 목소리가 방송됐다.</p><p class="muted">직접 묻거나 예시 질문을 선택하세요. 확인한 물증을 제시하면 답변이 달라질 수 있어요.</p><p class="muted">규칙 기반 대화 · 진행은 이 브라우저에 저장됩니다.</p><button id="reset" type="button">처음부터</button></dialog>
-<dialog id="records-panel" aria-labelledby="records"><div class="dialog-head"><h2 id="records">증거 기록</h2><button type="button" data-close>닫기</button></div><div id="evidence" class="evidence"></div><div id="paper" class="paper" aria-live="polite">기록을 선택해 열어보세요.</div></dialog>
+<dialog id="case" aria-labelledby="case-title"><div class="dialog-head"><h2 id="case-title">사건 개요</h2><button type="button" data-close>닫기</button></div><p class="case-text">폐관을 앞둔 작은 영화관. 마지막 상영 직전, 영사실에서 16mm 원본 필름이 사라졌다. 21:05에는 있었고 21:13에는 사라졌다. 그사이 로비에서는 한 직원의 목소리가 방송됐다.</p><p class="muted">용의자의 말에서 확인할 곳을 찾아보세요. 직접 조사한 기록만 증거함에 남아요.</p><p class="muted">규칙 기반 대화 · 진행은 이 브라우저에 저장됩니다.</p><button type="button" id="check-duty">당직 기록 확인</button> <button id="reset" type="button">처음부터</button></dialog>
+<dialog id="records-panel" aria-labelledby="records"><div class="dialog-head"><h2 id="records">증거 기록</h2><button type="button" data-close>닫기</button></div><p id="evidence-help" class="muted">아직 발견한 증거가 없어요. 심문에서 나온 단서나 사건 개요부터 조사해 보세요.</p><div id="evidence" class="evidence"></div><div id="paper" class="paper" aria-live="polite" hidden></div></dialog>
+<dialog id="notes-panel" aria-labelledby="notes-title"><div class="dialog-head"><h2 id="notes-title">수사 노트</h2><button type="button" data-close>닫기</button></div>
+<div id="note-people" class="row note-people" aria-label="용의자별 노트"></div><p class="muted">남기고 싶은 진술은 말풍선에서 담고, 내 추리는 자유롭게 적어요. 메모는 증거와 별개예요.</p>
+<div id="note-list" class="note-list"></div>
+<form id="note-form" class="note-form"><h3 id="note-editor-title">자유 메모</h3><p id="note-quote" class="note-quote" hidden></p><label for="note-text" class="sr">메모 내용</label><textarea id="note-text" maxlength="600" rows="3" placeholder="예: 두 사람의 알리바이가 서로 맞지 않는다"></textarea>
+<div class="note-time-row"><label for="note-time">시간 <span class="muted">(선택)</span></label><select id="note-time"><option value="">시간 없음</option></select><input id="note-custom" type="time" aria-label="시간 직접 입력" hidden></div>
+<div class="row note-actions"><button type="submit" class="primary">메모 저장</button><button id="note-new" type="button">새 메모</button><button id="note-delete" type="button" hidden>삭제</button></div><p id="note-status" role="status" class="muted"></p></form></dialog>
 <dialog id="report-panel" class="report" aria-labelledby="report-title"><div class="dialog-head"><h2 id="report-title">수사 보고서</h2><button type="button" data-close>닫기</button></div><form id="report"><label for="suspect">누가 필름을 가져갔나요?</label><select id="suspect" required><option value="">용의자 선택</option></select><fieldset><legend>결론을 뒷받침하는 증거</legend><div id="proof" class="muted">열어본 증거만 선택할 수 있어요.</div></fieldset><button id="verdict" class="primary" type="submit">보고서 제출</button></form><p id="result" class="result" role="status"></p></dialog>
 </main><script>
 'use strict';
 const people={seo:{name:'한서진',role:'상영 진행 담당',first:'9시 10분에 제 안내방송 들으셨죠? 저는 로비에 있었어요.'},yun:{name:'강유나',role:'감독',first:'쉬는 시간에도 상영관에 있었어요.'},do:{name:'박도윤',role:'영사기사',first:'뒷문에서 짐을 받고 있었습니다.'}};
 const evidence={time:{title:'01. 영사실 당직 기록',body:'21:05 · 당직자가 선반 위의 원본 릴을 확인했다. 사진에도 릴과 케이스 라벨이 남아 있다.\n21:13 · 당직자가 다시 확인했을 때 릴은 없었다.'},cam:{title:'02. 영사실 복도 CCTV',body:'복도 카메라는 영사실 유일한 출입문을 온전히 비춘다.\n21:08 · 한서진이 회색 장비 카트를 끌고 들어갔다.\n21:11 · 한서진이 같은 카트를 끌고 나왔다.\n21:05 이후 21:13 전까지 이 문을 통과한 다른 사람은 없다.'},pa:{title:'03. 로비 방송 제어 기록',body:'파일: closing_2110.wav\n20:40 · 한서진 계정으로 등록.\n21:10 · 예약 재생 완료. 생방송이 아닌 녹음 파일이다. CCTV와 방송 장비의 기준 시각은 같다.'},call:{title:'04. 강유나 휴대전화 통화 내역',body:'21:06–21:12 · 개인 통화. 통화 시각은 확인되지만 기록에 장소는 남지 않는다.'},cargo:{title:'05. 뒷문 인수 기록',body:'21:06–21:12 · 박도윤이 뒷문에서 장비를 인수했다. 기사와 박도윤의 서명이 함께 남아 있다.'},cart:{title:'06. 회색 장비 카트 수색',body:'카트 안쪽 천 주머니에서 사라진 원본 릴을 발견했다. 릴의 라벨 번호는 당직 사진에 찍힌 번호와 일치한다.'}};
-const fresh=()=>({who:'seo',seen:[],active:'',chat:{seo:[],yun:[],do:[]},done:false});
+const fresh=()=>({who:'seo',seen:[],active:'',chat:{seo:[],yun:[],do:[]},notes:{seo:[],yun:[],do:[]},done:false});
 const key='last-screening-case-01-v1';
 let selected=null;
-let st=fresh();try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&people[saved.who]&&Array.isArray(saved.seen)&&Object.keys(people).every(id=>Array.isArray(saved.chat?.[id])))st=saved;}catch(e){}
+let st=fresh();try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&people[saved.who]&&Array.isArray(saved.seen)&&Object.keys(people).every(id=>Array.isArray(saved.chat?.[id])))st={...fresh(),...saved,seen:saved.seen.filter(id=>Object.hasOwn(evidence,id)),notes:Object.fromEntries(Object.keys(people).map(id=>[id,Array.isArray(saved.notes?.[id])?saved.notes[id]:[]]))};}catch(e){}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(st));}catch(e){}};
 const $=id=>document.getElementById(id);
 const button=(title,cb)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.addEventListener('click',cb);return b;};
-const quick=['그때 어디에 있었나요?','21시 10분 방송은 어떻게 했나요?','영사실 CCTV를 보여주면?','회색 카트에 뭐가 있었나요?'];
+const profiles={
+ seo:['그때 어디에 있었나요?','안내방송은 어떻게 했나요?','영사실 근처에 카메라가 있나요?'],
+ yun:['그때 어디에 있었나요?','같이 있었던 사람이 있나요?','누구의 목소리를 들었나요?'],
+ do:['그때 어디에 있었나요?','복도 상황을 확인할 수 있나요?','안내방송을 직접 봤나요?']
+};
+const clueLabels={time:'당직 기록 확인',cam:'복도 CCTV 확인',pa:'방송실 기록 확인',call:'통화 기록 확인',cargo:'인수 서명 확인',cart:'회색 카트 수색'};
+function leadFor(who,q,seen){
+ const lower=q.toLowerCase();
+ if(who==='seo'&&seen.includes('cam')&&/카트|수레|짐|케이블/.test(q))return 'cart';
+ if((who==='seo'||who==='do')&&/cctv|카메라|영상|출입|복도|영사실/.test(lower))return 'cam';
+ if((who==='seo'||who==='do'||who==='yun')&&/방송|녹음|재생|목소리|마이크/.test(q))return 'pa';
+ if(who==='yun'&&/전화|통화|계단|같이|증인|본 사람|누구와|누구랑/.test(q))return 'call';
+ if(who==='do'&&/인수|서명|뒷문|장비|어디|알리바이|그때|있었|누구와|누구랑/.test(q))return 'cargo';
+ return null;
+}
+function drawQuick(){
+ const qs=[...(profiles[selected]??[])];
+ if(selected==='seo'&&st.seen.includes('cam'))qs.push('영상에 나오는 카트에는 뭐가 있었나요?');
+ $('quick').replaceChildren(...qs.map(q=>button(q,()=>ask(q))));
+}
 const won='사건 해결 · 마지막 상영\n한서진만 필름이 사라진 시간에 영사실을 드나들었다. 21:10 방송은 예약 녹음이어서 로비에 있었다는 알리바이가 되지 않는다. 이후 수색에서 원본 릴이 카트에서 발견됐다.';
 function reply(who,q,seen){
  const has=k=>seen.includes(k);const cam=/cctv|카메라|영상|출입|복도|들어갔|영사실/i.test(q),pa=/방송|녹음|재생|목소리|생방송|마이크/.test(q),cart=/카트|수레|장비|짐|가방/.test(q),where=/어디|알리바이|있었|그때|21[:시]|9[:시]|누구랑|누구와/.test(q);
  if(who==='seo'){
   if(pa&&cam&&has('pa')&&has('cam'))return '맞아요. 방송은 녹음이었고, 그때 영사실에 들렀어요. 그래도 그게 제가 필름을 가져갔다는 뜻인가요?';
-  if(pa)return has('pa')?'…네, 그 방송은 제가 미리 녹음한 거예요. 영사실에는 케이블 가지러 잠깐 들렀어요.':'제 목소리가 나왔잖아요. 관객도 들었을 거예요.';
+  if(pa)return has('pa')?'…네, 그 방송은 제가 미리 녹음한 거예요. 영사실에는 케이블 가지러 잠깐 들렀어요.':'제 목소리가 나왔잖아요. 관객도 들었을 거예요. 정확한 방송 시각은 방송실에 기록이 남아요.';
   if(cart)return has('cart')?'그 릴이 거기서 나왔다고요? …더는 카트에 케이블만 있었다고 말할 수 없겠네요.':has('cam')?'카트에는 케이블만 실었어요. 안쪽까지 보신 건 아니잖아요.':'회색 카트요? 상영 장비 옮길 때 쓰는 거예요.';
   if(cam)return has('cam')?'맞아요, 제 모습이네요. 영사실에는 케이블을 가지러 들어갔어요.':'복도에 카메라가 있다면 기록을 확인해 보세요.';
   if(where)return has('pa')?'방송 나갈 때 제가 로비에 있었던 건 아니에요.':'9시 10분엔 로비였어요. 안내방송도 했고요.';
   if(/왜|빌|빚|동기|컬렉터/.test(q)&&has('cart'))return '수집가에게 원본을 넘기기로 했어요. 돈이 급했어요.';
  } 
  if(who==='yun'){
-  if(/전화|통화|계단/.test(q)||where&&has('call'))return '사실 뒤쪽 계단에 있었어요. 9시 6분부터 12분까지 개인 전화를 받았어요. 작품 얘기는 하고 싶지 않아서 숨겼어요.';
-  if(pa)return '상영관 뒤쪽에서 서진 씨 목소리가 들렸어요. 직접 본 건 아니에요.';
+  if(/전화|통화|계단|같이|증인|본 사람|누구와|누구랑/.test(q)||where&&has('call'))return '사실 뒤쪽 계단에 있었어요. 9시 6분부터 12분까지 개인 전화를 받았어요. 작품 얘기는 하고 싶지 않아서 숨겼어요.';
+  if(pa)return '상영관 뒤쪽에서 서진 씨 목소리가 들렸어요. 직접 본 건 아니에요. 방송이 나간 시각은 방송실에서 확인해 보세요.';
   if(cam)return '그 사이 영사실에는 들어가지 않았어요.';
   if(where)return '쉬는 시간에는 상영관에 있었어요. 따로 저를 본 사람이 있는지는 모르겠어요.';
  }
  if(who==='do'){
-  if(pa)return '뒷문에서 장비를 받는 동안 서진 씨 목소리가 방송으로 들렸어요. 직접 본 건 아닙니다.';
+  if(pa)return '뒷문에서 장비를 받는 동안 서진 씨 목소리가 방송으로 들렸어요. 직접 본 건 아닙니다. 방송실에 제어 기록이 있을 겁니다.';
   if(cart||where)return '9시 6분쯤부터 12분까지 뒷문에서 장비를 받았어요. 기사님이 서명한 인수 기록도 있어요.';
   if(cam)return '그 시간에 영사실에 들르지 않았습니다. 복도 CCTV가 남아 있을 겁니다.';
  }
  return '그 질문에는 제가 아는 게 없어요. 그날 어디에 있었는지, 방송이나 영사실 얘기라면 답할 수 있어요.';
 }
-function ask(q){q=q.trim();if(!q||!selected)return;st.chat[st.who].push([q,reply(st.who,q,st.seen)]);st.chat[st.who]=st.chat[st.who].slice(-35);save();drawChat();}
-function line(name,msg,player){const p=document.createElement('p');p.className=player?'line player':'line';const s=document.createElement('strong');s.textContent=name;p.append(s,document.createTextNode(msg));return p;}
+function ask(q){q=q.trim();if(!q||!selected)return;st.chat[selected].push([q,reply(selected,q,st.seen),leadFor(selected,q,st.seen)]);st.chat[st.who]=st.chat[st.who].slice(-35);save();drawChat();}
+function line(name,msg,player,lead){
+ const bubble=document.createElement('div');bubble.className=player?'line player':'line';const nameEl=document.createElement('strong');nameEl.textContent=name;bubble.append(nameEl,document.createTextNode(msg));
+ if(!player){
+  const who=selected,tools=document.createElement('div');tools.className='bubble-tools';
+  const pinned=st.notes[who].some(n=>n.quote===msg);
+  const mark=button(pinned?'노트 보기':'노트에 담기',()=>openNotes(who,msg));tools.append(mark);
+  if(lead&&Object.hasOwn(evidence,lead)){
+   const seen=st.seen.includes(lead),b=button(seen?'증거 다시 보기 · '+clueLabels[lead]:'조사 · '+clueLabels[lead],()=>discover(lead));b.className=seen?'clue seen':'clue';tools.append(b);
+  }
+  bubble.append(tools);
+ }
+ return bubble;
+}
 const focusX={seo:'21%',yun:'50%',do:'80%'};
 const fullCastAlt='영화관 앞줄에 앉은 진행 담당 한서진, 감독 강유나, 영사기사 박도윤';
 function showSeats(restoreFocus=false){
@@ -88,18 +128,84 @@ function selectPerson(id){
  $('scene').style.setProperty('--focus-x',focusX[id]);
  $('scene').setAttribute('aria-label','영화관 심문 장면');
  $('game').dataset.mode='interview';
- drawChat();$('interview').focus({preventScroll:true});
+ drawChat();drawQuick();$('interview').focus({preventScroll:true});
 }
 function drawChat(){
  if(!selected)return;
  const person=people[selected];$('role').textContent=person.name+' · '+person.role;
  $('cast-art').alt='영화관 좌석에 앉은 '+person.name;
  const log=$('log');log.replaceChildren(line(person.name,person.first));
- for(const [q,a] of st.chat[selected])log.append(line('나',q,true),line(person.name,a));log.scrollTop=log.scrollHeight;
+ for(const [q,a,lead] of st.chat[selected])log.append(line('나',q,true),line(person.name,a,false,lead));log.scrollTop=log.scrollHeight;
 }
-function inspect(id){st.active=id;if(!st.seen.includes(id))st.seen.push(id);save();drawEvidence();}
-function drawEvidence(){const selected=new Set(Array.from($('proof').querySelectorAll('input:checked'),x=>x.value));$('count').textContent=st.seen.length+' / '+Object.keys(evidence).length;for(const b of $('evidence').children){const id=b.dataset.id;b.dataset.seen=String(st.seen.includes(id));b.setAttribute('aria-pressed',String(st.active===id));b.disabled=id==='cart'&&!st.seen.includes('cam');b.textContent=evidence[id].title+(b.disabled?' · CCTV 확인 후 열림':'');}$('paper').textContent=evidence[st.active]?.body??'기록을 선택해 열어보세요.';$('proof').replaceChildren();if(!st.seen.length)$('proof').textContent='열어본 증거만 선택할 수 있어요.';for(const [id,e] of Object.entries(evidence)){if(!st.seen.includes(id))continue;const label=document.createElement('label');const c=document.createElement('input');c.type='checkbox';c.value=id;c.checked=selected.has(id);label.append(c,' '+e.title);$('proof').append(label);}}
-function solve(who,proof){if(who!=='seo')return '그 사람을 범인으로 볼 만큼 근거가 맞물리지 않아요. 필름이 사라진 시간에 영사실 문을 실제로 통과한 사람을 확인해 보세요.';if(!(proof.includes('cam')&&(proof.includes('pa')||proof.includes('cart'))))return '범인은 지목했지만 아직 근거가 부족해요. 출입을 보여주는 기록과, 알리바이를 반박하거나 필름의 행방을 입증하는 물증을 함께 선택해 보세요.';return won;}
+function discover(id){
+ if(!Object.hasOwn(evidence,id)||id==='cart'&&!st.seen.includes('cam'))return;
+ if(!st.seen.includes(id))st.seen.push(id);
+ inspect(id);
+ if($('case').open)$('case').close();
+ if(!$('records-panel').open)$('records-panel').showModal();
+ if(selected)drawQuick();
+}
+function inspect(id){if(!st.seen.includes(id))return;st.active=id;save();drawEvidence();}
+function drawEvidence(){
+ const checked=new Set(Array.from($('proof').querySelectorAll('input:checked'),x=>x.value));
+ $('count').textContent=st.seen.length?st.seen.length+'건':'';
+ $('evidence-help').textContent=st.seen.length?'직접 확인한 기록이에요. 수사 보고서에 근거로 첨부할 수 있어요.':'아직 발견한 증거가 없어요. 심문에서 나온 단서나 사건 개요부터 조사해 보세요.';
+ $('evidence').replaceChildren();$('proof').replaceChildren();
+ if(!st.seen.length)$('proof').textContent='발견한 증거만 선택할 수 있어요.';
+ for(const id of st.seen){const e=evidence[id];if(!e)continue;
+   const title=e.title.replace(/^\d+\.\s*/,'');
+   const b=button(title,()=>inspect(id));b.dataset.id=id;b.setAttribute('aria-pressed',String(st.active===id));$('evidence').append(b);
+   const label=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=id;c.checked=checked.has(id);label.append(c,' '+title);$('proof').append(label);
+ }
+ const active=st.seen.includes(st.active)?evidence[st.active]:null;
+ $('paper').hidden=!active;$('paper').textContent=active?.body??'';
+}
+const validTime=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+function knownTimes(){return [...new Set(['21:05','21:13',...st.seen.flatMap(id=>evidence[id]?.body.match(/\b\d{2}:\d{2}\b/g)??[])])].filter(validTime).sort();}
+let noteWho='seo',noteId=null;
+function openNotes(who=selected??st.who,quote=''){
+ noteWho=who;noteId=null;
+ if(quote){
+  let found=st.notes[who].find(n=>n.quote===quote);
+  if(!found){found={id:crypto.randomUUID?.()??String(Date.now()),quote,text:'',time:''};st.notes[who].unshift(found);save();}
+  noteId=found.id;
+ }
+ drawNotes();if(!$('notes-panel').open)$('notes-panel').showModal();
+ if(quote){$('note-status').textContent='이 진술이 '+people[noteWho].name+' 노트에 담겼어요.';}
+}
+function noteDraft(){
+ const n=st.notes[noteWho].find(x=>x.id===noteId);
+ $('note-editor-title').textContent=n?(n.quote?'진술에 내 메모 덧붙이기':'메모 수정'):'자유 메모';
+ $('note-quote').textContent=n?.quote??'';$('note-quote').hidden=!n?.quote;
+ $('note-text').value=n?.text??'';$('note-delete').hidden=!n;
+ const opts=knownTimes();const chosen=n?.time??'';
+ const time=$('note-time');time.replaceChildren(new Option('시간 없음',''));
+ for(const t of opts)time.add(new Option(t,t));time.add(new Option('직접 입력','custom'));
+ time.value=chosen?(opts.includes(chosen)?chosen:'custom'):'';$('note-custom').hidden=time.value!=='custom';$('note-custom').value=validTime(chosen)?chosen:'';
+ $('note-status').textContent='';
+}
+function drawNotes(){
+ for(const p of $('note-people').children)p.setAttribute('aria-pressed',String(p.dataset.id===noteWho));
+ const list=$('note-list');list.replaceChildren();
+ if(!st.notes[noteWho].length){const empty=document.createElement('p');empty.className='muted';empty.textContent='아직 남긴 메모가 없어요.';list.append(empty);}
+ for(const n of st.notes[noteWho]){
+  const b=button('',()=>{noteId=n.id;drawNotes();});b.setAttribute('aria-pressed',String(n.id===noteId));
+  const tag=document.createElement('small');tag.textContent=(n.time?n.time+' · ':'')+(n.quote?'저장한 진술':'내 메모');
+  const caption=n.quote?(n.text?n.quote+'\n내 메모: '+n.text:n.quote):n.text;
+  b.append(tag,document.createTextNode(caption));list.append(b);
+ }
+ noteDraft();
+}
+function saveNote(e){
+ e.preventDefault();
+ const n=st.notes[noteWho].find(x=>x.id===noteId), text=$('note-text').value.trim();
+ const t=$('note-time').value==='custom'?$('note-custom').value:$('note-time').value;
+ if(!n?.quote&&!text){$('note-status').textContent='메모 내용을 입력해 주세요.';return;}
+ if(n){n.text=text;n.time=validTime(t)?t:'';}
+ else {noteId=crypto.randomUUID?.()??String(Date.now());st.notes[noteWho].unshift({id:noteId,quote:'',text,time:validTime(t)?t:''});}
+ save();drawNotes();$('note-status').textContent='저장했어요.';
+}
+function solve(who,proof){if(proof.length<2)return '지목의 근거가 부족해요. 발견한 증거 두 가지 이상을 첨부해 주세요.';if(who!=='seo')return '제출한 기록만으로는 이 사람을 범인으로 볼 근거가 맞물리지 않아요.';if(!(proof.includes('cam')&&(proof.includes('pa')||proof.includes('cart'))))return '이 제출한 기록만으로는 이 사람을 범인으로 볼 근거가 맞물리지 않아요.';return won;}
 function drawResult(msg=st.done?won:''){const p=$('result');p.textContent=msg;p.classList.toggle('success',st.done);if(st.done)$('suspect').value='seo';$('verdict').disabled=st.done;}
 for(const [id,item] of Object.entries(people)){
  const b=button('',()=>selectPerson(id));b.dataset.id=id;b.setAttribute('aria-label',item.name+' 심문');
@@ -108,14 +214,21 @@ for(const [id,item] of Object.entries(people)){
  const job=document.createElement('small');job.textContent=item.role;
  badge.append(name,job);b.append(badge);$('people').append(b);
  const op=document.createElement('option');op.value=id;op.textContent=item.name;$('suspect').append(op);
+ const tab=button(item.name,()=>openNotes(id));tab.dataset.id=id;$('note-people').append(tab);
 }
 $('back-to-seats').addEventListener('click',()=>showSeats(true));
-for(const [id,item] of Object.entries(evidence)){const b=button(item.title,()=>inspect(id));b.dataset.id=id;$('evidence').append(b);}
-for(const q of quick)$('quick').append(button(q,()=>ask(q)));
+$('check-duty').addEventListener('click',()=>discover('time'));
+$('note-time').addEventListener('change',()=>{const custom=$('note-time').value==='custom';$('note-custom').hidden=!custom;if(custom)$('note-custom').focus();});
+$('note-form').addEventListener('submit',saveNote);
+$('note-new').addEventListener('click',()=>{noteId=null;drawNotes();$('note-text').focus();});
+$('note-delete').addEventListener('click',()=>{
+ if(!noteId||!confirm('이 메모를 지울까요?'))return;st.notes[noteWho]=st.notes[noteWho].filter(n=>n.id!==noteId);noteId=null;save();drawNotes();$('note-status').textContent='메모를 지웠어요.';
+});
 $('chat').addEventListener('submit',e=>{e.preventDefault();ask($('question').value);$('question').value='';});
 $('report').addEventListener('submit',e=>{e.preventDefault();if(st.done)return;const proof=Array.from($('proof').querySelectorAll('input:checked'),c=>c.value);const msg=solve($('suspect').value,proof);st.done=msg===won;save();drawResult(msg);});
-$('reset').addEventListener('click',()=>{if((st.seen.length||Object.values(st.chat).some(x=>x.length))&&!confirm('수사 진행을 지우고 처음부터 시작할까요?'))return;st=fresh();$('report').reset();$('chat').reset();save();showSeats();drawEvidence();drawResult();$('case').close();});
-for(const trigger of document.querySelectorAll('[data-open]'))trigger.addEventListener('click',()=>$(trigger.dataset.open).showModal());
+$('reset').addEventListener('click',()=>{if((st.seen.length||Object.values(st.chat).some(x=>x.length)||Object.values(st.notes).some(x=>x.length))&&!confirm('수사 진행과 노트를 지우고 처음부터 시작할까요?'))return;st=fresh();$('report').reset();$('chat').reset();save();showSeats();drawEvidence();drawResult();$('case').close();});
+for(const trigger of document.querySelectorAll('[data-open]'))trigger.addEventListener('click',()=>{if(trigger.dataset.open==='notes-panel')openNotes();else if(!$(trigger.dataset.open).open)$(trigger.dataset.open).showModal();});
+for(const id of ['records-panel','notes-panel'])$(id).addEventListener('close',()=>{if(selected)drawChat();});
 for(const trigger of document.querySelectorAll('[data-close]'))trigger.addEventListener('click',()=>trigger.closest('dialog').close());
 showSeats();drawEvidence();drawResult();
 </script></body></html>
