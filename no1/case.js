@@ -50,7 +50,7 @@ function migrate(data){
  if(Array.isArray(data.review))out.review=reviewHits(out.report.reason,data.review);
  if(Array.isArray(data.seen))out.seen=keys.filter(id=>data.seen.includes(id));
  for(const id of ids){
-  if(Array.isArray(data.chat?.[id]))out.chat[id]=data.chat[id].filter(e=>e&&typeof e.q==='string'&&typeof e.answer==='string').slice(-35).map(e=>({q:e.q,answer:e.answer,leads:Array.isArray(e.leads)?e.leads.filter(k=>k==='camera'||keys.includes(k)):[]}));
+  if(Array.isArray(data.chat?.[id]))out.chat[id]=data.chat[id].filter(e=>e&&typeof e.q==='string'&&typeof e.answer==='string').slice(-35).map(e=>({q:e.q,answer:e.answer,presented:out.seen.includes(e.presented)?e.presented:'',leads:Array.isArray(e.leads)?e.leads.filter(k=>k==='camera'||keys.includes(k)):[]}));
   const n=data.notes?.[id];if(n){out.notes[id].text=typeof n.text==='string'?n.text.slice(0,1500):'';out.notes[id].quotes=Array.isArray(n.quotes)?n.quotes.filter(q=>typeof q==='string'):[]}
  }return out;
 }
@@ -109,7 +109,7 @@ function interview(id){
  const prompts=['정전 때 어디에 있었나요?','윤태오와 어떤 사이였나요?','CCTV 확인해도 되나요?','무선 마이크 녹취록을 볼 수 있나요?','확인할 수 있는 서류를 보여 주세요.'];
  $('quick').replaceChildren(...prompts.slice(0,3).map(q=>btn(q,()=>ask(q))),btn(['ji','jeong','bak','oh'].includes(id)?prompts[4]:prompts[3],()=>ask(['ji','jeong','bak','oh'].includes(id)?prompts[4]:prompts[3])));
  if(id==='han'){const q='윤태오의 무선 마이크 녹취록과 로비 안내 재생 기록을 보여주세요.';$('quick').append(btn('녹취록과 재생 기록 요청',()=>ask(q)));}
- setAIMessage('');$('question').value='';drawChat();$('interview-heading').focus({preventScroll:true});
+ setAIMessage('');$('question').value='';syncPresentButton();drawChat();$('interview-heading').focus({preventScroll:true});
 }
 const UNKNOWN_ANSWER='지금 드릴 수 있는 말은 정전 전후에 보고 들은 것뿐이에요. 어떤 시각이나 자료를 말하는 건가요?';
 const GREETINGS={min:'안녕하세요. 전시 기획을 맡은 민서연입니다. 무슨 일로 오셨어요?',han:'안녕하세요. 음향 담당 한도윤입니다. 말씀하세요.',ji:'안녕하세요. 전시 사진을 찍은 지해원이에요. 뭐부터 얘기할까요?',bak:'안녕하세요. 야간 경비 백기석입니다. 무슨 일이세요?',oh:'안녕하세요. 오혜림이에요. 어떤 게 궁금하세요?',jeong:'아, 안녕하세요. 작품 등록 담당 정유찬입니다. 말씀하세요.'};
@@ -211,14 +211,39 @@ function resolveDialogueLeads(id,q,proposed){
 }
 let aiBusy=false;
 function setAIMessage(text){const p=$('ai-status');p.hidden=!text;p.textContent=text;}
-async function ask(q){
- q=q.trim().slice(0,180);if(!q||!selected||aiBusy)return;
- const id=selected,snapshot=st,scope=analyzeQuestion(q),ownLocation=scope.intent==='where'&&!scope.proof&&!Object.values(people).some(p=>p.name!==people[id].name&&q.includes(p.name));let [answer,leads]=ownLocation?[ownWhereabouts[id],[]]:respond(id,q,snapshot.seen),visual='';
+function syncPresentButton(){
+ const b=$('present');b.hidden=!selected||!st.seen.length;b.disabled=aiBusy;
+}
+function presentMenu(){
+ if(!selected||aiBusy||!st.seen.length)return;
+ const forSuspect=selected;
+ $('present-person').textContent=people[forSuspect].name+'에게 보여줄 증거를 선택하세요.';
+ $('present-list').replaceChildren(...st.seen.map(k=>btn(records[k].title,()=>{
+   if(selected!==forSuspect||!st.seen.includes(k)||aiBusy)return;
+   $('present-dialog').close();
+   void ask(records[k].title+'에 대해 설명해 주세요.',k);
+ })));
+ open('present-dialog');
+}
+function presentFallback(id,k){
+ const replies={
+  min:{mic:'윤 선생님이 불러서 전시실로 갔어요. 원본 번호를 보라고 하셨고, 바로 뒤에 액자 소리가 났습니다.',lobby:'그 시각에 화면에 제가 안 보이는 건 맞아요. 안내 음성만으로 제가 거기 있었다고 할 수는 없겠네요.',schedule:'안내 멘트는 그때 자동으로 나간 거였어요. 그 음성만으로 제가 로비에 있었다고 할 수는 없겠네요.',docs:'윤 선생님이 작품 번호가 맞지 않는다고 했어요. 전시 계약은 제가 맡았고, 그분이 원본을 확인하려 했습니다.',audit:'번호 변경은 제가 최종 승인했어요. 오류를 보고한 건 정유찬 씨였고요.'},
+  han:{mic:'저는 조정실에 있어서 전시실을 직접 보지 못했습니다. 그 부름과 액자 소리는 무선 마이크에 남은 겁니다.',schedule:'제가 조정실에서 안내 음성을 예약해 뒀습니다. 그때는 녹음 파일이 나갔고 현장 마이크 입력은 없었어요.'},
+  ji:{docs:'윤 선생님이 감정서 사본을 제 카메라 가방에 넣어 달라고 부탁했어요. 작품 번호가 서로 다르다고 했고요.'},
+  bak:{gate:'정전 중에는 제가 정문을 지켰습니다. 그 시간에는 그 문으로 아무도 출입하지 않았어요.'},
+  oh:{lobby:'정전 때는 테라스에 있었어요. 제가 안내 데스크가 비어 있는 걸 직접 본 건 로비로 돌아온 뒤였어요.'},
+  jeong:{audit:'등록 오류를 처음 보고한 건 저예요. 번호 변경을 최종 승인한 사람은 전시 기획 담당자였고요.'}
+ };
+ return replies[id]?.[k]||'이 자료에 관해서는 제가 직접 확인한 것처럼 말씀드릴 수는 없어요.';
+}
+async function ask(q,presented=''){
+ q=q.trim().slice(0,180);if(!q||!selected||aiBusy||(presented&&!st.seen.includes(presented)))return;
+ const id=selected,snapshot=st,scope=analyzeQuestion(q),ownLocation=!presented&&scope.intent==='where'&&!scope.proof&&!Object.values(people).some(p=>p.name!==people[id].name&&q.includes(p.name));let [answer,leads]=presented?[presentFallback(id,presented),[]]:ownLocation?[ownWhereabouts[id],[]]:respond(id,q,snapshot.seen),visual='';
  {
-  aiBusy=true;$('ask').querySelector('button[type=submit],button').disabled=true;setAIMessage(people[id].name+'이(가) 답을 생각 중…');
+  aiBusy=true;syncPresentButton();$('ask').querySelector('button[type=submit],button').disabled=true;setAIMessage(people[id].name+'이(가) 답을 생각 중…');
   try{
    const history=snapshot.chat[id].slice(-4).map(({q,answer})=>({q,answer}));
-   const r=await fetch(AI_ENDPOINT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({suspect:id,question:q,seen:snapshot.seen,history}),signal:AbortSignal.timeout(11000),referrerPolicy:'no-referrer'});
+   const r=await fetch(AI_ENDPOINT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({suspect:id,question:q,seen:snapshot.seen,history,...(presented?{presented}:{})}),signal:AbortSignal.timeout(11000),referrerPolicy:'no-referrer'});
    if(!r.ok)throw Error(String(r.status));
    const data=await r.json();
    if(typeof data.reply!=='string'||!data.reply.trim()||data.reply.length>330||!Object.hasOwn(shotNames,data.visual)||!Array.isArray(data.leads))throw Error('shape');
@@ -229,11 +254,11 @@ async function ask(q){
     if(selected===id)setAIMessage((extraClue?'확인된 진술 · ':'AI 대화 · ')+people[id].name);
    }
   }catch(e){if(snapshot===st&&selected===id)setAIMessage(e.message==='429'?'이 챕터의 AI 한도를 다 써 기본 심문으로 답했어요.':'AI 답변을 받지 못해 기본 심문으로 답했어요.');}
-  finally{aiBusy=false;$('ask').querySelector('button[type=submit],button').disabled=false;}
+  finally{aiBusy=false;syncPresentButton();$('ask').querySelector('button[type=submit],button').disabled=false;}
  }
  if(snapshot!==st)return;
- leads=resolveDialogueLeads(id,q,leads);
- if(leads.includes('camera'))st.cam=true;st.chat[id].push({q,answer,leads});st.chat[id]=st.chat[id].slice(-35);save();
+ leads=presented?[]:resolveDialogueLeads(id,q,leads);
+ if(leads.includes('camera'))st.cam=true;st.chat[id].push({q,answer,leads,presented});st.chat[id]=st.chat[id].slice(-35);save();
  if(selected===id){drawChat();if(visual)void showShot(id,visual);else presentReaction(id,q,leads);}
 }
 function bubble(id,answer){
@@ -254,7 +279,8 @@ const openingReactions={"min":"아직 상황이 믿기지 않네요. 무슨 일�
 function drawChat(follow=true){
  if(!selected)return;const log=$('log'),start=log.scrollTop,person=selected;
  log.replaceChildren(bubble(person,openingReactions[person]));for(const entry of st.chat[person]){
- log.append(bubble('you',entry.q),bubble(person,entry.answer));
+ const line=entry.presented?'증거 제시 · '+records[entry.presented].title+'\n이 증거에 대해 설명해 주세요.':entry.q;
+ log.append(bubble('you',line),bubble(person,entry.answer));
  const shown=analyzeQuestion(entry.q).proof?entry.leads.filter(id=>id==='camera'||Object.hasOwn(records,id)):[];
  if(shown.length)log.append(evidenceTray(shown));
  }
@@ -263,7 +289,7 @@ function drawChat(follow=true){
 function showNotes(id=selected||ids[0]){setNote(id);openDossier('notes');}
 function setNote(id){noteWho=id;$('note-person').value=id;$('memo').value=st.notes[id].text;$('quotes').replaceChildren(...st.notes[id].quotes.map(q=>el('blockquote',q)));$('note-status').textContent='이 브라우저에 자동 저장돼요.';}
 function drawCount(){$('count').textContent=st.seen.length||''}
-function collect(id){if(!st.seen.includes(id)){st.seen.push(id);save();drawCount();return true}return false}
+function collect(id){if(!st.seen.includes(id)){st.seen.push(id);save();drawCount();syncPresentButton();return true}return false}
 function showRecord(id){activeRecord=id;$('record-title').textContent=records[id].title;$('record-body').textContent=records[id].body;$('record-status').textContent=st.seen.includes(id)?'이미 증거함에 있어요.':'';$('save-record').disabled=st.seen.includes(id);open('record')}
 function showCamera(){$('cam-content').hidden=!st.cam;$('cam-lock').hidden=st.cam;drawCamera();open('cameras')}
 function drawCamera(){
@@ -428,6 +454,7 @@ const syncVideo=()=>{if(video.hidden)return;$('video-toggle').textContent=video.
 video.addEventListener('play',syncVideo);video.addEventListener('pause',syncVideo);
 $('video-toggle').addEventListener('click',()=>{if(video.hidden)return;if(video.paused)Promise.resolve(video.play()).catch(fallbackIntro);else video.pause();});
 $('skip').addEventListener('click',()=>start());$('replay').addEventListener('click',()=>showIntro());
+$('present').addEventListener('click',presentMenu);
 $('seats').addEventListener('click',()=>lobby());
 $('ask').addEventListener('submit',e=>{e.preventDefault();if(aiBusy)return;const q=$('question');void ask(q.value);q.value='';});
 $('note-person').addEventListener('change',e=>setNote(e.target.value));$('memo').addEventListener('input',e=>{if(noteWho){st.notes[noteWho].text=e.target.value;save();$('note-status').textContent='저장했어요.';}});
