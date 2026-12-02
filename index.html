@@ -25,6 +25,17 @@ dialog{width:min(530px,calc(100% - 24px));max-height:calc(100dvh - 26px);overflo
 .cctv-status{margin:6px 0 8px;color:#e5d9bf;min-height:1.45em;font-size:.85rem}.cam-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px}.cam-controls button{min-width:40px;min-height:36px;padding:4px 8px}.cam-controls select{width:100%;min-height:36px;padding:4px 8px}.cam-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:7px 0}.cam-grid button{min-width:0;padding:4px 1px;position:relative;font-size:.76rem;min-height:31px}.cam-grid button[data-marked=true]::after{content:'';width:4px;height:4px;border-radius:50%;position:absolute;top:3px;right:4px;background:#c5d4b4}.cam-grid button[aria-pressed=true][data-marked=true]::after{background:#514433}
 .cam-save{display:flex;gap:8px;flex-wrap:wrap}.cam-save button{font-size:.82rem;padding:5px 8px;min-height:32px}.cam-confirm{margin:5px 0 0;font-size:.82rem;min-height:1.4em}.cam-actor[data-direction=enter]{animation:walk-in .7s ease-out both}.cam-actor[data-direction=leave]{animation:walk-out .8s ease-out both}@keyframes walk-in{from{opacity:.35;transform:translate(116px,5px)}to{opacity:1;transform:translate(0,0)}}@keyframes walk-out{from{opacity:.38;transform:translate(-45px,-17px)}to{opacity:1;transform:translate(0,0)}}@media(prefers-reduced-motion:reduce){.cam-actor{animation:none!important}}@media(max-width:510px){.cam-grid{display:none}.cam-controls{margin-bottom:8px}.cam-confirm{font-size:.76rem}.tools{flex-basis:min(100%,315px)}}
 @media(orientation:landscape) and (max-height:475px){#cctv-panel{max-height:calc(100dvh - 16px)}.cctv-monitor{max-height:40dvh}.cctv-intro{font-size:.76rem;margin-bottom:5px}.cctv-status{margin:4px 0}.cam-confirm{font-size:.76rem}}
+
+/* CCTV stills from the same Art Deco cinema as the cast artwork */
+.cctv-monitor{width:min(100%,88dvh);margin-inline:auto;aspect-ratio:2/1;max-height:none;background:#221813;border-color:#856747}
+.cam-art{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cctv-monitor .cam-art img{position:absolute;left:0;top:0;width:100%;height:300%;max-width:none;object-fit:fill;filter:saturate(.77) contrast(1.03);transform:translateY(0)}
+.cam-art[data-frame=enter] img{transform:translateY(-33.3333333333%)}
+.cam-art[data-frame=leave] img{transform:translateY(-66.6666666667%)}
+.cctv-monitor::after{background:repeating-linear-gradient(0deg,#110c0822 0 1px,transparent 1px 4px),radial-gradient(ellipse at center,transparent 61%,#130d0988);opacity:.56}
+.cam-osd,.cam-sim{color:#f2dfbd;text-shadow:0 1px 3px #160c06}
+.cam-label{background:#1e140fdf;border:1px solid #8a6949}
+@media(orientation:landscape) and (max-height:475px){.cctv-monitor{width:min(100%,80dvh);max-height:none}}
 </style></head><body><main class="shell" id="game" data-mode="auditorium">
 <header class="top"><div><div class="tag">CASE 01 / 폐관 직후</div><h1>마지막 상영</h1></div><nav class="tools" aria-label="수사 도구"><button type="button" data-open="case">사건 개요</button><button type="button" data-open="notes-panel">수사 노트</button><button type="button" data-open="cctv-panel">CCTV 확인</button><button type="button" data-open="records-panel">증거 <span id="count"></span></button><button type="button" class="primary" data-open="report-panel">수사 보고</button></nav></header>
 <div class="stage">
@@ -47,16 +58,7 @@ dialog{width:min(530px,calc(100% - 24px));max-height:calc(100dvh - 26px);overflo
 <p id="cctv-locked" class="muted">아직 확인할 카메라를 찾지 못했어요. 용의자에게 영사실 주변 상황을 물어보세요.</p>
 <div id="cctv-view" hidden>
 <p class="muted cctv-intro">시각을 골라 영사실 복도를 살펴보고, 출입을 보여주는 장면 두 개를 표시하세요.</p>
-<div class="cctv-monitor" id="cctv-monitor" role="img" aria-label="영사실 복도 CCTV"><svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-<defs><linearGradient id="cam-wall" x2="0" y2="1"><stop stop-color="#556955"/><stop offset="1" stop-color="#2a372c"/></linearGradient><linearGradient id="cam-floor" x2="0" y2="1"><stop stop-color="#45524a"/><stop offset="1" stop-color="#202c29"/></linearGradient><radialGradient id="cam-fall"><stop stop-color="#bdd5ab" stop-opacity=".18"/><stop offset="1" stop-color="#07120f" stop-opacity=".68"/></radialGradient>
-<g id="cam-person-shape"><ellipse cx="48" cy="166" rx="48" ry="13" fill="#121b17" opacity=".67"/><path d="M21 106l-15 53 12 6 20-35 13 34 16-1-7-57z" fill="#26372e" stroke="#111e19" stroke-width="3"/><path d="M8 157-3 165q-4 8 17 7l8-6m27-3 2 9h22q7-6-6-11z" fill="#15201a"/><path d="M23 54q13-10 28-3 13 4 19 23l-6 44q-25 12-48-3l2-56z" fill="#6c7870" stroke="#27342b" stroke-width="3"/><path d="M59 58q15 14 19 29l21 13-5 8-29-9-18-28" fill="#56675d" stroke="#2a3b32" stroke-width="3"/><path d="m93 102 12 1 3 5-12 1" fill="#a8b4a0"/><path d="M21 34q-3-24 17-30 25-3 28 19l-7 22-13 10-21-9z" fill="#aab5a1" stroke="#334237" stroke-width="2"/><path d="M24 47q-15-22-4-35 10-13 29-12 22 3 21 21l-13-3-8 24-11 9z" fill="#283c32"/><path d="M58 28h5" stroke="#323e35" stroke-width="2"/><path d="M19 117q20 3 38 0" stroke="#adbfaa" opacity=".22" fill="none" stroke-width="2"/></g>
-<g id="cam-cart-shape"><path d="M0 16v-51q0-8-10-8h-10" fill="none" stroke="#a1ac9a" stroke-width="5"/><path d="M1-13 74-7 82 45 8 42Z" fill="#69776c" stroke="#29382f" stroke-width="3"/><path d="M6-5 72 2M5 27l74 5" stroke="#a2b3a0" opacity=".45" stroke-width="2"/><path d="m6 43 78 4" stroke="#b4c4b0" stroke-width="4"/><circle cx="19" cy="49" r="9" fill="#1a241e"/><circle cx="68" cy="51" r="9" fill="#1a241e"/></g></defs>
-<path fill="#1a2722" d="M0 0h960v540H0z"/><path fill="url(#cam-floor)" d="M0 466 514 319l446 96v125H0Z"/><path fill="url(#cam-wall)" d="M0 0 539 102l-25 217L0 466Z"/><path fill="#394a3f" d="M539 102 960 0v415l-446-96z"/><path fill="#22322b" d="M0 0h960L539 102Z"/><path fill="#263b30" d="M474 123h104v202l-64-7-40 11z"/><path d="M452 114l131-1m-77-27v-23" stroke="#5a705c" opacity=".6" stroke-width="5"/>
-<path d="M0 466 514 319l446 96M0 413l515-111 445 81M0 381l517-91 443 72" fill="none" stroke="#869783" opacity=".25" stroke-width="3"/><path d="M0 526 514 319M206 540l308-221m-104 221 104-221m100 221L514 319m306 221L514 319M960 507 514 319M0 493l960-3m-751-58 613-1M352 379h359" stroke="#92a28e" opacity=".23" fill="none" stroke-width="2"/>
-<path d="m183 138 173 35-6 220-168 47z" fill="#22342b" stroke="#a4b49e" stroke-width="7"/><path d="m205 176 124 17-4 172-121 33z" fill="#3c5245" stroke="#667b66" stroke-width="4"/><path d="m213 184 107 15-2 62-106 4z" fill="#172821"/><path d="M284 310l24-4" stroke="#9eaa95" stroke-width="6" stroke-linecap="round"/><path d="m224 127 106 19-1 25-105-20z" fill="#91a68c"/><text x="233" y="145" transform="rotate(10 230 140)" font-family="system-ui,sans-serif" font-weight="700" font-size="15" fill="#152820">영사실</text><path d="M627 141l228-74v235l-233-19z" fill="#33473b" stroke="#607760" stroke-width="6"/><path d="m660 151 154-41v160l-156-10z" fill="#263a31"/><path d="m680 167 119-28m-119 44 119-23m-119 40 119-18m-119 34 119-11m-119 27 119-7" stroke="#70806e" stroke-width="2" opacity=".58"/>
-<path d="M64 45h57l29 14H82Zm667 28 53-14h47l-67 21Z" fill="#d1e1bc" opacity=".64"/><path d="M0 0h960v540H0Z" fill="url(#cam-fall)"/>
-<g id="cam-enter" class="cam-actor" hidden data-direction="enter"><g transform="translate(327 256) scale(.97)"><use href="#cam-person-shape" transform="translate(130 0) scale(-1 1)"/><use href="#cam-cart-shape" x="-58" y="121"/></g><path d="M391 407h-43l8-7m-8 7 8 7" stroke="#d5f2cf" fill="none" stroke-width="3" opacity=".6"/></g>
-<g id="cam-leave" class="cam-actor" hidden data-direction="leave"><g transform="translate(442 264) scale(1.04)"><use href="#cam-person-shape"/><use href="#cam-cart-shape" x="107" y="111"/></g><path d="M565 419h50l-9-8m9 8-9 8" stroke="#d5f2cf" fill="none" stroke-width="3" opacity=".6"/></g></svg><div class="cam-osd" aria-hidden="true"><span class="cam-label">CAM 01 · 영사실 복도</span><span id="cam-clock" class="cam-label">21:05</span></div><span class="cam-sim" aria-hidden="true">사건 기록 시각 재현</span></div>
+<div class="cctv-monitor" id="cctv-monitor" role="img" aria-label="영사실 복도 CCTV"><div class="cam-art" id="cam-art" data-frame="empty" aria-hidden="true"><img src="./assets/cctv-hallway.webp" width="1024" height="1536" alt="" fetchpriority="low"></div><div class="cam-osd" aria-hidden="true"><span class="cam-label">CAM 01 · 영사실 복도</span><span id="cam-clock" class="cam-label">21:05</span></div><span class="cam-sim" aria-hidden="true">사건 기록 시각 재현</span></div>
 <p id="cam-status" class="cctv-status" aria-live="polite"></p>
 <div class="cam-controls"><button type="button" id="cam-prev" aria-label="이전 시각">‹</button><label for="cam-time" class="sr">CCTV 시각 선택</label><select id="cam-time" aria-label="CCTV 시각 선택"></select><button type="button" id="cam-next" aria-label="다음 시각">›</button></div>
 <div id="cam-grid" class="cam-grid" aria-label="CCTV 시각 바로가기"></div>
@@ -175,7 +177,7 @@ function discover(id){
  if(selected)drawQuick();
 }
 const camTimes=Array.from({length:9},(_,i)=>'21:'+String(i+5).padStart(2,'0'));
-const camScenes={ '21:08':{actor:'cam-enter',caption:'한서진이 회색 카트를 끌고 영사실로 들어갑니다.'},'21:11':{actor:'cam-leave',caption:'한서진이 같은 카트를 끌고 영사실에서 나옵니다.'} };
+const camScenes={ '21:08':{frame:'enter',caption:'한서진이 회색 카트를 끌고 영사실로 들어갑니다.'},'21:11':{frame:'leave',caption:'한서진이 같은 카트를 끌고 영사실에서 나옵니다.'} };
 const hasCctv=()=>st.cctvAccess||st.seen.includes('cam')||Object.values(st.chat).some(chat=>chat.some(entry=>entry[2]==='cam'));
 const cctvProof=marks=>marks.length===2&&Object.keys(camScenes).every(time=>marks.includes(time));
 let camIndex=0;
@@ -190,7 +192,7 @@ function drawCctv(){
  const time=camTimes[camIndex],event=camScenes[time],caption=event?.caption??'이 장면에는 복도를 지나가는 사람이 보이지 않습니다.';
  $('cam-time').value=time;$('cam-clock').textContent=time;$('cam-status').textContent=caption;
  $('cctv-monitor').setAttribute('aria-label',time+' 영사실 복도 CCTV. '+caption);
- for(const id of ['cam-enter','cam-leave'])$(id).toggleAttribute('hidden',event?.actor!==id);
+ $('cam-art').dataset.frame=event?.frame??'empty';
  for(const b of $('cam-grid').children){b.setAttribute('aria-pressed',String(b.dataset.time===time));b.dataset.marked=String(st.cctvMarks.includes(b.dataset.time));}
  $('cam-prev').disabled=camIndex===0;$('cam-next').disabled=camIndex===camTimes.length-1;
  const saved=st.seen.includes('cam');
