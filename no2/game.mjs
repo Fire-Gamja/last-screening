@@ -330,7 +330,35 @@ function renderMedia(id){
 }
 function makeTicks(video,step,frames=clipFrames){
  const row=E('div',undefined,'filmticks');
- frames.forEach(([time,caption],i)=>row.append(B(time,()=>{if(Number.isFinite(video.duration))video.currentTime=Math.min(video.duration-.1,i*step);row.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j))); const notice=row.nextElementSibling;if(notice)notice.textContent=time+' · '+caption;})));
+ let pending=null,selected=-1;
+ const isReady=()=>Number.isFinite(video.duration)&&video.duration>0;
+ function sync(){
+  if(!isReady()||!Number.isFinite(video.currentTime))return;
+  const index=Math.max(0,Math.min(frames.length-1,Math.floor((video.currentTime+1e-5)/step)));
+  if(index===selected)return;
+  selected=index;
+  buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(j===index)));
+  const notice=row.nextElementSibling;
+  if(notice)notice.textContent=frames[index][0]+' · '+frames[index][1];
+ }
+ function seekPending(){
+  if(pending===null||!isReady())return;
+  const i=pending;pending=null;
+  video.currentTime=Math.min(Math.max(0,video.duration-.05),i*step);
+ }
+ const buttons=frames.map(([time],i)=>{
+  const button=B(time,()=>{
+   if(video.error)return;
+   pending=i;
+   seekPending();
+   sync();
+  });
+  button.setAttribute('aria-pressed','false');
+  return button;
+ });
+ row.append(...buttons);
+ video.addEventListener('loadedmetadata',()=>{seekPending();sync();});
+ for(const event of ['loadeddata','seeking','seeked','timeupdate','ended'])video.addEventListener(event,sync);
  return row;
 }
 function showRecord(id,parent=''){
