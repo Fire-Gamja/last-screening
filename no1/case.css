@@ -130,3 +130,5 @@
 .interview-shot{background:radial-gradient(ellipse at center,#342318 0%,#22160f 64%,#160d09 100%)}.interview-shot:after{background:linear-gradient(0deg,#140b0845,transparent 12%);z-index:1}
 
 .interview-shot{padding-bottom:40px}.interview-shot img{inset:0 0 auto;height:calc(100% - 40px);box-sizing:border-box;padding-top:clamp(4px,1vh,10px)}.interview-shot:after{background:none}.reaction{display:none}
+
+.suspect-picture::before{content:none}.suspect-picture{background:#21150f}#cast-wide{display:none}@container (min-aspect-ratio:3/2){#cast-wide{position:absolute;display:block;top:0;left:50%;width:max(160%,min(100cqw,166%));height:100%;max-width:none;transform:translateX(-50%);object-fit:fill}#cast-world{opacity:0}}@container (min-aspect-ratio:5/2){.cast-frame{width:min(100cqw,calc(100cqw * .625));height:100%;aspect-ratio:auto}}
