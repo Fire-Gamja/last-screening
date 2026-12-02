@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="784" height="448" viewBox="0 0 784 448"><defs>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#3a352e"/><stop offset="1" stop-color="#181714"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#9c7450" stop-opacity=".58"/><stop offset="1" stop-color="#926345" stop-opacity="0"/></radialGradient>
+<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#322b21"/><stop offset="1" stop-color="#181612"/></linearGradient>
+<linearGradient id="door" x2="1" y2="1"><stop stop-color="#593e26"/><stop offset=".65" stop-color="#231911"/><stop offset="1" stop-color="#362719"/></linearGradient>
+<linearGradient id="wing" x2="0" y2="1"><stop stop-color="#35413d"/><stop offset="1" stop-color="#1f211d"/></linearGradient>
+<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 .5h4" stroke="#070806" stroke-opacity=".21"/></pattern>
+<radialGradient id="vig"><stop offset=".44" stop-color="#0c0b09" stop-opacity="0"/><stop offset="1" stop-color="#0c0b09" stop-opacity=".67"/></radialGradient>
+<filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" stitchTiles="stitch"/></filter></defs><rect width="784" height="448" fill="url(#bg)"/><path d="M0 0l180 63 434 0L784 0v305l-170-4H180L0 374z" fill="#352a20"/>
+<path d="M0 356l184-69h440l160 46v115H0z" fill="url(#floor)"/><path d="M0 335l186-55h445l153 33M0 385l185-94h449l150 55" fill="none" stroke="#726050" stroke-opacity=".4" stroke-width="4"/>
+<path d="M102 33l6 307M149 47l9 276M184 63v241M612 62v263M654 48l10 280M706 30l18 311" stroke="#171512" opacity=".6" stroke-width="7"/>
+<g stroke="#74604d" stroke-opacity=".4"><path d="M190 300L92 448M280 293l-30 155M351 290l-6 158M413 289l20 159M500 292l71 156M570 300l156 148"/><path d="M130 333h529M85 357h634M36 388h718M0 424h784"/></g>
+<ellipse cx="522" cy="108" rx="152" ry="128" fill="url(#glow)"/><ellipse cx="214" cy="110" rx="91" ry="108" fill="url(#glow)"/>
+<path d="M204 98h24l-4 19h-16zM518 94h29l-7 22h-17z" fill="#f0c891"/>
+<rect x="339" y="75" width="119" height="216" rx="4" fill="#7e6040"/><rect x="346" y="81" width="105" height="211" rx="2" fill="#1a1813"/>
+<path d="M351 88h94v201h-94zM360 96h76v86h-76zM360 190h76v89h-76z" fill="url(#door)" stroke="#5b442f"/>
+<circle cx="433" cy="188" r="3.6" fill="#bfa779"/><rect x="375" y="119" width="42" height="14" fill="#5c4634"/><path d="M380 125h32" stroke="#aa8b65"/>
+<rect x="238" y="137" width="50" height="64" fill="#241c14" stroke="#74604d" stroke-width="3"/><path d="M245 175l11-20 13 13 10-8" fill="none" stroke="#77634d"/><path d="M16 49v-25h26m700 0h26v25M16 398v25h26m700 0h26v-25" fill="none" stroke="#e6cfaa" stroke-opacity=".49" stroke-width="2"/><rect width="784" height="448" fill="url(#scan)"/><rect width="784" height="448" fill="url(#vig)"/></svg>
