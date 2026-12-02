@@ -100,7 +100,7 @@ function lobby(focus=true){
 }
 function interview(id){
  if(st.failed){showReport();return;}
- selected=id;for(const name of ['tools','transcript','composer','seats','role'])$(name).hidden=false;
+ selected=id;for(const name of ['transcript','composer','seats','role'])$(name).hidden=false;
  for(const name of ['people','lobby-copy'])$(name).hidden=true;
  const p=people[id];
  $('stage').dataset.mode='interview';showShot(id,'idle',true);warmShots(id);
