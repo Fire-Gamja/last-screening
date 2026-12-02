@@ -100,6 +100,7 @@ function lobby(focus=true){
 }
 function interview(id){
  if(st.failed){showReport();return;}
+ $('people').querySelector('.report-target')?.classList.remove('report-target');
  selected=id;for(const name of ['transcript','composer','seats','role'])$(name).hidden=false;
  for(const name of ['people','lobby-copy'])$(name).hidden=true;
  const p=people[id];
@@ -400,7 +401,11 @@ $('verdict').addEventListener('submit',e=>{e.preventDefault();requestArrest();})
 $('arrest-anyway').addEventListener('click',()=>requestArrest(true));
 $('cancel-arrest').addEventListener('click',()=>{dismissArrest();$('verdict-submit').focus();});
 $('confirm-arrest').addEventListener('click',()=>{void submitReport();});
-$('report-audio').addEventListener('click',()=>{$('report').close();interview('han');});
+$('report-audio').addEventListener('click',()=>{
+ $('report').close();lobby(false);
+ const target=$('people').querySelector('[data-id="han"]');
+ if(target){target.classList.add('report-target');target.focus({preventScroll:true});}
+});
 $('report-cctv').addEventListener('click',()=>{$('report').close();activeCamera='lobby';showCamera();});
 for(const id of ['verdict-person','verdict-reason'])$(id).addEventListener('input',()=>{syncReportDraft();dismissArrest();clearReportGuidance();});
 $('report').addEventListener('close',()=>{if(!$('report').open){dismissArrest();if(grading){grading.abort();clearReportGuidance();}}});
@@ -415,6 +420,7 @@ const dossier=$('dossier'),dossierTabs=[...dossier.querySelectorAll('[data-file-
 let filePage='victim',dossierTimer=0;
 function chooseFile(key,focus=false){
  const tab=dossierTabs.find(b=>b.dataset.fileTab===key);if(!tab)return;
+ if(key==='suspects'&&filePage!=='suspects')clearProfile();
  filePage=key;
  for(const b of dossierTabs){const active=b===tab;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;$(b.getAttribute('aria-controls')).hidden=!active;}
  if(key==='notes'&&!noteWho)setNote(selected||ids[0]);
@@ -443,11 +449,39 @@ for(const b of dossierTabs){
   if(k===undefined)return;e.preventDefault();chooseFile(dossierTabs[k].dataset.fileTab,true);
  });
 }
+const profiles={
+ min:[38,'전시 계약과 행사 기획을 맡은 실무 책임자.','전시 준비 과정에서 윤태오와 함께 일했다.'],
+ han:[42,'폐장 안내 방송과 무전 장비를 맡은 음향 기사.','행사에서 윤태오가 사용한 무선 마이크를 관리했다.'],
+ ji:[29,'전시 현장과 작품 사진을 담당한 사진가.','작품 기록 촬영을 위해 행사 당일 윤태오와 만났다.'],
+ bak:[57,'전시장 정문과 폐장 시간대 보안을 맡은 야간 경비.','전시장 근무 중 윤태오를 몇 차례 만났다.'],
+ oh:[46,'비공개 전시에 작품을 대여한 소장가.','대여한 작품의 감정을 윤태오에게 의뢰했다.'],
+ jeong:[33,'전시 작품의 등록과 목록을 관리하는 담당자.','작품 목록을 검토하면서 윤태오와 업무상 연락했다.']
+};
+let profileOrigin=null;
+function showProfile(id,origin){
+ const p=people[id],[age,bio,relation]=profiles[id];profileOrigin=origin;
+ const photo=el('img');photo.src=shotHref(id,'idle');photo.alt=p.name+'의 인물 이미지';photo.width=512;photo.height=384;
+ const head=el('div','','profile-head'),copy=el('div');
+ const name=el('h3',p.name);name.tabIndex=-1;
+ copy.append(el('span','SUSPECT · '+String(ids.indexOf(id)+1).padStart(2,'0'),'dossier-kicker'),name,el('p',age+'세 · '+p.job,'victim-role'));head.append(photo,copy);
+ const facts=el('dl','','victim-facts');
+ for(const [label,desc] of [['기본 정보',bio],['피해자와의 관계',relation]]){
+  const row=el('div');row.append(el('dt',label),el('dd',desc));facts.append(row);
+ }
+ $('profile-content').replaceChildren(head,facts);
+ $('suspect-index').hidden=true;$('suspect-profile').hidden=false;$('dossier-page').scrollTop=0;name.focus();
+}
+function clearProfile(focus=false){
+ $('suspect-profile').hidden=true;$('suspect-index').hidden=false;
+ if(focus)profileOrigin?.focus();
+ profileOrigin=null;
+}
 for(const id of ids){
- const p=people[id],b=btn('',()=>{closeDossier(true);interview(id);});
+ const p=people[id],b=btn('',()=>showProfile(id,b));
  const image=el('img');image.src=shotHref(id,'idle');image.alt='';image.loading='lazy';image.width=48;image.height=48;
  const label=el('span');label.append(el('strong',p.name),el('small',p.job));b.append(image,label);$('dossier-people').append(b);
 }
+$('profile-return').addEventListener('click',()=>clearProfile(true));
 $('dossier-open').addEventListener('click',()=>openDossier());
 $('dossier-close').addEventListener('click',()=>closeDossier());
 dossier.addEventListener('cancel',e=>{e.preventDefault();closeDossier();});
