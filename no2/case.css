@@ -63,3 +63,7 @@ summary{cursor:pointer;color:var(--gold)}
 .chapter-two .verdict-screen[data-shot="jail"]::after{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,#130e0bce 0 8px,transparent 10px 12.5%);pointer-events:none}
 @media(min-width:721px){.chapter-two #dossier .profile-card img{display:none}}
 @media(max-width:620px){.chapter-two #profile-tabs{grid-template-columns:1fr}}
+
+/* The chapter 02 scenery is one image; the interactive layer spans it rather than flowing beneath it. */
+.chapter-two #cast-world>#people{position:absolute;inset:0;overflow:visible;background:transparent}
+.chapter-two #cast-world>#people::after{content:none}
