@@ -10,11 +10,11 @@ const freshTimeline=[
  ['cues','무대 동선 리허설','22:04–22:10',16,6,'서문호의 ‘리허설’']
 ];
 const clipFrames=[
- ['22:08','한재욱이 혼자 문을 통과한다.'],
- ['22:09','이세경이 정문으로 들어간다.'],
+ ['22:08','갈색 재킷 차림의 남성이 문 쪽으로 걸어간다.'],
+ ['22:09','자주색 정장 차림의 여성이 정문으로 들어간다.'],
  ['22:10','복도 화면 · 문 닫힘'],
- ['22:11','이세경이 혼자 정문으로 나온다.'],
- ['22:12','윤다인과 서문호가 뒤이어 들어간다.']
+ ['22:11','자주색 정장 차림의 여성이 정문에서 나온다.'],
+ ['22:12','조끼 차림의 남성과 녹색 제복 차림의 여성이 들어간다.']
 ];
 const preview='https://iqxpwzrzzjessxbnkabd.supabase.co/functions/v1/no02-live-dialogue';
 const interviewArt=(id,pose='idle')=>'interviews/'+id+'-'+pose+'.webp';
@@ -321,9 +321,9 @@ function renderMedia(id){
  if(id==='front'||id==='wing'){
   const screen=E('figure',undefined,'evidence-camera'),label=E('figcaption',undefined,'evidence-camera-label');
   label.append(E('span',id==='wing'?'CAM B · 무대 쪽 출입구':'CAM A · 대기실 정문'),E('span','기록 재생 · 무음'));
-  const video=E('video',undefined,'video');video.src=id==='wing'?'wing.mp4':'front.mp4';video.poster=id==='wing'?'wing.svg':'front.svg';video.controls=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-label',id==='wing'?'무대 쪽 출입구 기록 영상':'대기실 정문 기록 영상');
+  const video=E('video',undefined,'video');video.src=id==='wing'?'wing-film.mp4':'front-film.mp4';video.poster=id==='wing'?'wing-poster.webp':'front-poster.webp';video.controls=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-label',id==='wing'?'무대 쪽 출입구 기록 영상':'대기실 정문 기록 영상');
   const frames=id==='wing'?clipFrames.map(([time])=>[time,'무대 쪽 출입구']):clipFrames;
-  screen.append(label,video,makeTicks(video,17/15,frames),E('p','22:08–22:12 · 시각을 선택하면 해당 기록으로 이동합니다.','evidence-camera-time'));
+  screen.append(label,video,makeTicks(video,4,frames),E('p','22:08–22:12 · 시각을 선택하면 해당 기록으로 이동합니다.','evidence-camera-time'));
   target.append(screen);return;
  }
  const doc=simpleRecord(id);if(doc)target.append(doc);
@@ -346,7 +346,7 @@ function showRecord(id,parent=''){
 function renderCamera(){
  const t=$('camera-content');t.replaceChildren();
  if(!evidence.front.needs.every(has)&&!has('front')){t.append(E('p','아직 확인할 시간을 특정하지 못했어요. 마지막 목격 시각과 영상 시계의 기준부터 알아보세요.','notice'));return;}
- const frame=E('img',undefined,'still');frame.src='front.svg';frame.alt='대기실 정문 고정 카메라 샷';t.append(frame,E('p','대기실 정문 · 고정 카메라. 출입구의 다른 쪽은 이 장비에서 확인할 수 없습니다.','muted'),B('정문 연속 영상 확인',()=>showRecord('front','camera'),'primary'));
+ const frame=E('img',undefined,'still');frame.src='front-poster.webp';frame.alt='대기실 정문 고정 카메라 샷';t.append(frame,E('p','대기실 정문 · 고정 카메라. 출입구의 다른 쪽은 이 장비에서 확인할 수 없습니다.','muted'),B('정문 연속 영상 확인',()=>showRecord('front','camera'),'primary'));
  if(has('wing'))t.append(B('확보한 무대 원본 재생',()=>showRecord('wing','camera')));
 }
 function renderTimeline(){
