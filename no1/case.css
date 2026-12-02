@@ -256,3 +256,13 @@
 .cover-paper:has(#cover-portrait[hidden])::after{display:none}
 @media(min-width:721px){.profile-head{grid-template-columns:1fr}.profile-head img{display:none}}
 @media(max-width:720px){.victim-mobile{width:min(100%,170px);height:auto;aspect-ratio:4/5;object-position:center top}}
+
+#dossier-report .review-summary{margin-top:17px;padding-top:13px;border-top:2px double #b38c61}
+#dossier-report .review-summary h4{font-size:1.02rem;margin:0 0 8px;color:#5a351c}
+#dossier-report .review-summary h5{font-size:.89rem;margin:10px 0 6px;color:#67421f}
+#dossier-report .review-summary details{background:#f9f0dd;border:1px solid #b39268;border-radius:4px;padding:6px 8px}
+#dossier-report .review-summary summary{cursor:pointer;color:#624323;font-size:.82rem}
+#dossier-report .review-summary ul{margin:0;padding-left:19px}
+#dossier-report .review-summary li{margin-bottom:7px;font-size:.87rem}
+#dossier-report .review-summary blockquote{margin:4px 0 5px;border-left:2px solid #a67951;padding:2px 7px;font-size:.83rem;white-space:pre-wrap;overflow-wrap:anywhere}
+#dossier-report .review-summary li p{margin:1px 0 0;color:#644c36;font-size:.82rem}
