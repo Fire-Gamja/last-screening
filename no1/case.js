@@ -88,7 +88,7 @@ function start(focus=true){
  st.started=true;st.introVersion=3;save();$('intro').hidden=true;$('case-game').hidden=false;document.querySelector('.stamp').hidden=false;lobby(focus);drawCount();
 }
 function lobby(focus=true){
- const old=selected;selected='';resetReaction();
+ const old=selected;selected='';
  shotSeq++;clearTimeout(shotTimer);cutFrame(false);$('interview-shot').hidden=true;
  for(const id of ['tools','transcript','composer','seats','role'])$(id).hidden=true;
  for(const id of ['people','lobby-copy'])$(id).hidden=false;
@@ -98,7 +98,7 @@ function lobby(focus=true){
 function interview(id){
  selected=id;for(const name of ['tools','transcript','composer','seats','role'])$(name).hidden=false;
  for(const name of ['people','lobby-copy'])$(name).hidden=true;
- const p=people[id];resetReaction();
+ const p=people[id];
  $('stage').dataset.mode='interview';showShot(id,'idle',true);warmShots(id);
  $('role').textContent=p.name+' · '+p.job;$('scene-location').textContent='개별 심문';
  $('person-tab').textContent='심문 · '+p.name;
@@ -138,7 +138,6 @@ async function showShot(id,kind,entry=false){
  if(entry&&!matchMedia('(prefers-reduced-motion: reduce)').matches){cutFrame(true);shotTimer=setTimeout(reveal,145);}
  else reveal();
 }
-function resetReaction(){$('reaction').hidden=true;}
 function shotFor(id,q,leads){
  if(/모순|거짓|증거를|진술이|정말|확실해|왜 숨/.test(q)||(id==='min'&&/정전|알리바이/.test(q)&&!(/CCTV|카메라|영상/i.test(q))))return ['pressure','잠시 시선을 피한다.'];
  if(leads.some(k=>['docs','gate','audit','schedule','mic'].includes(k)))return ['records','책상 너머로 확인할 자료를 내민다.'];
@@ -146,8 +145,7 @@ function shotFor(id,q,leads){
  return ['idle',''];
 }
 function presentReaction(id,q,leads){
- const [kind,action]=shotFor(id,q,leads),line=$('reaction');
- line.hidden=!action;line.textContent=action;void showShot(id,kind);
+ const [kind]=shotFor(id,q,leads);void showShot(id,kind);
 }
 function ask(q){
  q=q.trim().slice(0,180);if(!q||!selected)return;const [answer,leads]=respond(selected,q,st.seen);
