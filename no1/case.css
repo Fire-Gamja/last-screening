@@ -175,3 +175,55 @@
 @media(max-width:480px){#report-next button,#arrest-confirm .actions button{flex:1 1 100%;margin-left:0}}
 
 #report-feedback{white-space:pre-line}
+
+/* An archival folder, set against the existing amber theatre UI. */
+.case-top-actions{margin-left:auto;display:flex;align-items:center;gap:7px}
+.cctv-access{white-space:nowrap;border-color:#916c4e;background:#231810;color:#ffe2b7;font-size:.83rem}
+.cctv-access span{color:#f2ba7c;margin-right:3px}
+.dossier-handle{position:fixed;inset-inline-end:0;top:46%;z-index:5;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 5px 8px 7px;border-radius:8px 0 0 8px;border-right:0;border-color:#bd9052;background:#573c21;color:#ffe9c7;box-shadow:-3px 4px 14px #170c0a80;font-size:.7rem;letter-spacing:-.035em}
+.dossier-handle span:first-child{font-size:1.3rem;line-height:1;margin-bottom:3px}
+#dossier{width:min(980px,calc(100% - 24px));height:min(650px,calc(100dvh - 24px));max-height:none;max-width:none;inset:0 12px 0 auto;margin:auto 0;overflow:visible;background:transparent;border:0;padding:0;color:#33261b}
+#dossier::backdrop{background:#130b07b0}
+.dossier-file{height:100%;display:grid;grid-template-columns:minmax(0,0.78fr) minmax(0,1.22fr) minmax(70px,95px);position:relative;isolation:isolate;filter:drop-shadow(0 16px 32px #0009)}
+#dossier[open] .dossier-file{animation:file-in .37s cubic-bezier(.18,.78,.22,1) both}
+#dossier.closing .dossier-file{animation:file-out .21s ease-in both}
+@keyframes file-in{from{transform:translateX(calc(100% + 20px));opacity:.75}to{transform:translateX(0);opacity:1}}
+@keyframes file-out{to{transform:translateX(calc(100% + 20px));opacity:.25}}
+.dossier-cover,.dossier-sheet{position:relative;background-color:#cba263;background-image:repeating-linear-gradient(94deg,#ffe5a102 0 3px,#5e361411 4px 5px,#ffe5a102 6px 10px),linear-gradient(110deg,#ad8042,#deb77b 70%,#b8874c);min-width:0}
+.dossier-cover{display:grid;align-items:center;padding:clamp(11px,2vw,29px);border-radius:12px 0 0 12px;border-right:4px double #936636;transform-origin:right center}
+#dossier[open] .dossier-cover{animation:cover-open .46s .01s ease-out both}
+@keyframes cover-open{from{transform:perspective(700px) rotateY(58deg);filter:brightness(.7)}to{transform:perspective(700px) rotateY(0);filter:brightness(1)}}
+.cover-paper{padding:13px 11px 10px;position:relative;display:grid;gap:5px;background:#f1e3c6;border:1px solid #ede0c7;box-shadow:1px 5px 9px #42260d65;transform:rotate(-3deg);max-height:100%;overflow:hidden}
+.cover-paper::after{content:"";width:22px;height:42px;position:absolute;left:1px;top:34%;border:3px solid #989181;border-radius:99px;transform:rotate(53deg);box-shadow:1px 1px 1px #392918}
+.cover-paper span,.cover-paper small,.dossier-head span,.dossier-kicker{font:700 .68rem/1.3 ui-monospace,monospace;letter-spacing:.09em;color:#80583b}
+.cover-paper strong{font:700 clamp(1.05rem,3vw,2.3rem)/1.2 Georgia,Batang,serif}
+.cover-paper img{width:100%;height:clamp(125px,36dvh,355px);object-fit:cover;object-position:50% 42%;filter:sepia(.35) saturate(.66);border:1px solid #b4976b}
+.dossier-sheet{padding:clamp(9px,1.6vw,18px);display:flex;flex-direction:column;border-radius:0 9px 9px 0;min-height:0}
+.dossier-head,#dossier-page{background:#f7ead2;color:#33261b}
+.dossier-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px clamp(11px,2vw,21px);border-bottom:1px solid #c8ad85;box-shadow:2px 0 #d9c39f,4px 0 #cdb386}
+.dossier-head h2{font-size:clamp(1.15rem,2.3vw,1.65rem)}
+#dossier-page{flex:1;overflow:auto;overscroll-behavior:contain;min-height:0;padding:clamp(11px,2vw,21px);box-shadow:2px 2px #d9c39f,4px 4px #cdb386}
+#dossier p,#dossier .muted,#dossier blockquote{color:#5b432f}
+#dossier h3{margin:1px 0 8px;font:700 clamp(1.15rem,2.7vw,1.95rem)/1.23 Georgia,Batang,serif;letter-spacing:-.035em}
+#dossier button,#dossier select,#dossier textarea{color:#372514;border-color:#af8c66;background:#f8eedc}
+#dossier button:hover,#dossier button:focus-visible{color:#2e1b0f;border-color:#684123}
+#dossier :focus-visible{outline:2px solid #684123;outline-offset:2px}
+#dossier-close{white-space:nowrap;padding:5px 7px;font-size:.78rem}
+.dossier-tabs{display:flex;flex-direction:column;gap:5px;padding-top:clamp(37px,11dvh,73px);min-width:0;position:relative;z-index:1}
+#dossier .dossier-tabs button{min-height:41px;text-align:left;border-radius:0 7px 7px 0;padding:5px 7px 5px 5px;background:#bf945b;border-color:#936636;color:#382414;font-size:clamp(.73rem,1.25vw,.9rem);line-height:1.2;word-break:keep-all}
+#dossier .dossier-tabs button[aria-selected=true]{background:#f2d599;font-weight:800;box-shadow:1px 1px 4px #4a2e18a0}
+#dossier #count:not(:empty){background:#735130;color:#fff3de}
+.victim-role{font-weight:700;margin:0 0 13px}
+.victim-facts{margin:0}.victim-facts div{border-top:1px solid #d5bc98;padding:8px 0}
+.victim-facts dt{font-weight:700;font-size:.84rem}.victim-facts dd{margin:3px 0 0;color:#573e2d;font-size:.88rem}
+#dossier-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#dossier-people button{display:flex;align-items:center;gap:7px;text-align:left;min-width:0;padding:5px}
+#dossier-people img{width:41px;height:41px;object-fit:cover;object-position:center 25%;border-radius:3px;flex-shrink:0}
+#dossier-people strong,#dossier-people small{display:block;font-size:.74rem;line-height:1.35;word-break:keep-all}
+#dossier #evidence-list article{border-color:#d5bc98}
+@media(max-width:720px){.dossier-file{grid-template-columns:minmax(0,1fr) minmax(62px,75px)}.dossier-cover{display:none}.dossier-sheet{border-radius:9px}.dossier-handle{top:39%;padding:6px 4px;font-size:.63rem}}
+@media(max-width:405px){#dossier{width:calc(100% - 12px);right:6px}.dossier-file{grid-template-columns:minmax(0,1fr) 60px}#dossier-people{grid-template-columns:1fr}.dossier-tabs{gap:4px}}
+@media(prefers-reduced-motion:reduce){#dossier[open] .dossier-file,#dossier[open] .dossier-cover{animation:none}}
+
+.victim-mobile{display:none}
+@media(max-width:720px){.victim-mobile{display:block;width:100%;height:clamp(88px,24dvh,184px);object-fit:cover;object-position:center 39%;border:4px solid #f9f2df;box-shadow:0 1px 4px #5b3c3a66;margin:0 0 10px;border-radius:2px}}
