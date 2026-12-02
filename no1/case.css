@@ -295,3 +295,37 @@
 #film-count{margin-right:auto;color:#d9b998;font-size:.83rem}
 @media(max-width:620px){.verdict-screen[data-shot=report] #film-art{inset:0;width:100%;height:62%}.verdict-screen[data-shot=report] .film-vignette{background:linear-gradient(0deg,#21150f 42%,transparent 75%)}.verdict-screen[data-shot=report] .film-caption{top:auto;bottom:43%;right:12px}.verdict-screen[data-shot=report] .film-caption p{display:none}#film-summary{inset:61% 3% 3%;padding-block:8px}.film-controls button{font-size:.8rem}.verdict-screen{min-height:340px}}
 @media(prefers-reduced-motion:reduce){#film-art,#film-summary li,.walk-shadow,.walk-leg.one,.walk-leg.two,.walk-arm{animation:none}.walk-shadow{transform:translate(425px,-18px)}}
+
+/* Painterly ending footage. Moving poses are independent transparent drawings. */
+#film-passersby{overflow:hidden;background:#140e0d}
+#film-passersby .painted-passage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.verdict-screen[data-shot="escape"] .painted-passage{animation:passage-dolly 4.8s ease-out both}
+.painted-walker{position:absolute;left:16%;bottom:15%;width:18%;height:57%;transform:translateX(-50%);transform-origin:center bottom;opacity:0}
+.painted-walker .walk-cel{filter:brightness(.82) saturate(.91);position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;opacity:0}
+.verdict-screen[data-shot="escape"] .painted-walker{animation:leave-painted 4.6s cubic-bezier(.3,.09,.66,.96) both}
+.verdict-screen[data-shot="escape"] .walk-cel{animation:painted-steps 1.20s step-end infinite}
+.verdict-screen[data-shot="escape"] .walk-cel-1{animation-delay:-.9s}
+.verdict-screen[data-shot="escape"] .walk-cel-2{animation-delay:-.6s}
+.verdict-screen[data-shot="escape"] .walk-cel-3{animation-delay:-.3s}
+@keyframes painted-steps{0%{opacity:1}25%,100%{opacity:0}}
+@keyframes leave-painted{0%{opacity:0;left:16%;bottom:15%;transform:translateX(-50%) scale(1)}9%{opacity:1}85%{opacity:1}100%{opacity:0;left:var(--walk-exit,88%);bottom:27%;transform:translateX(-50%) scale(.72)}}
+@keyframes passage-dolly{from{transform:scale(1)}to{transform:scale(1.04);transform-origin:78% 55%}}
+.verdict-screen[data-shot="arrest"] #film-art{filter:none;object-position:50% 50%;animation:passage-dolly 3.8s ease-out both}
+.verdict-screen[data-shot="jail"] #film-art{animation:passage-dolly 4.8s ease-out both}
+.next-case-link{display:inline-block;margin:8px 0 0 8px;border:1px solid #6f461f;border-radius:6px;padding:7px 12px;background:#875b30;color:#fff5dc;font-weight:700;text-decoration:none}
+.next-case-link:hover{color:#fff5dc;background:#6b4526}
+@media(max-width:620px){#film-passersby{--walk-exit:78%}#film-passersby .painted-passage{object-position:96% 50%}.painted-walker{width:24%;height:56%;bottom:16%}}
+@media(prefers-reduced-motion:reduce){
+ .verdict-screen[data-shot] #film-art,.verdict-screen[data-shot] .painted-passage,.verdict-screen[data-shot] .painted-walker,.verdict-screen[data-shot] .walk-cel{animation:none}
+ .verdict-screen[data-shot="escape"] .painted-walker{opacity:1;left:65%}
+ .verdict-screen[data-shot="escape"] .walk-cel-2{opacity:1}
+}
+
+.verdict-screen[data-shot]:not([data-shot=""]) .film-caption{animation:finale-caption .4s ease-out both}
+@keyframes finale-caption{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.verdict-screen[data-shot]:not([data-shot=""]) .film-caption{animation:none}}
+
+.evidence-tray{margin:6px 0 12px;padding:8px 9px;border-top:1px solid #9a7049;border-bottom:1px solid #654831;background:#1c1510b8;border-radius:4px}
+.evidence-tray>strong{display:block;margin-bottom:5px;text-align:left;font-size:.74rem;color:#edc389;letter-spacing:.035em}
+.evidence-tray .actions{flex-wrap:wrap}
+.evidence-tray button{color:#f7e2c4;border-color:#966d48;font-size:.75rem;padding:4px 8px}

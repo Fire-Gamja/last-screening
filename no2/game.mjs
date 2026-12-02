@@ -61,7 +61,28 @@ function askTopicText(id){return {
  lee:'22시 24분에 한재욱 씨를 직접 보셨나요?',seo:'무대 동선 리허설은 정확히 몇 시였나요?',park:'영사실 화면 점검은 정확히 몇 시였나요?',yoon:'객석 안내 연습은 몇 시였고 이후 어디에 있었나요?',choi:'22시 24분에 무엇을 직접 보셨나요?',kang:'무대 통로를 촬영한 편집 전 원본이 있나요?'
  }[id]}
 function questionKind(q){if(/(?:과거|15년|사고|보고서|강성호|원본 명단)/i.test(q))return 'past';if(/(?:서명|접수|22.?24|면담|확인서|전날)/i.test(q))return 'form';if(/(?:촬영|녹화|영상|영상|통로|출입|CCTV|사각)/i.test(q))return 'footage';if(/(?:발견|신고|22.?12|시신|감식|죽었)/.test(q))return 'call';if(/(?:살아|22.?08|마지막|대기실|한재욱)/.test(q))return 'victim';return 'time'}
+const ownWhereabouts={"lee":"무대 쪽에 있었어요. 제작진과 함께 동선 리허설을 지켜보고 있었습니다.","seo":"그때는 무대에서 배우들과 동선 리허설을 하고 있었습니다. 끝난 뒤 대기실로 갔고, 22시 12분에 한재욱 씨를 발견했어요.","park":"영사실에서 상영을 준비하고 있었습니다. 화면 점검은 22시 6분에 끝났고, 그 뒤에도 영사실에 있었어요.","yoon":"대기실 쪽에서 안내 근무를 하고 있었어요. 객석 안내 연습을 끝내고 그쪽으로 자리를 옮긴 뒤였어요.","choi":"접수대에 있었습니다. 상영회 참석자와 접수 서류를 확인하던 중이었어요.","kang":"무대 옆에서 리허설을 촬영하고 있었습니다. 제 카메라는 무대 쪽 통로를 향해 있었어요."};
+function analyzeQuestion(q){
+ const t=String(q).normalize('NFKC').replace(/\s+/g,'');
+ const doc=/(?:CCTV|감시카메라|녹취|녹음|무선마이크|스캔본|원본|큐시트|일지|사본|녹화|영상|대조표|기록|자료|로그|보고서|명단|감정서|근무표|점검표|확인서)/i;
+ const directProof=/(?:알리바이|물증|입증|증명|확인할방법|뒷받침|근거|증거)(?:가|는|라도|도|를|로)?(?:혹시|따로|확실히)?(?:있|없|어디|뭐|무엇|보여|제시|제출|내|말해|얘기해|줘|주|확인|가능)|(?:증거|알리바이|물증|근거)[?？.!]?$/i;
+ const proof=directProof.test(t)||(doc.test(t)&&/(?:보여|볼수|볼게|들려|들을수|제시|제출|꺼내|열어|건네|내놓|주세요|어디서|어디에|확인해도|확인할수|남아있|남았|있나요|있습니까|있어요|없나요)/i.test(t));
+ let intent='general';
+ const relation=/어떤사이|무슨사이|어떤관계|무슨관계|관계가뭐|어떻게알|친했|아는사이/;
+ const observation=/누가(?:있|왔|갔|들어|나갔|방송)|무엇을봤|뭘봤|봤나요|보셨나요|목격|목소리|들었나요|들으셨나요|무슨소리/;
+ const placement=/어디에서|어디서|어디계|어디있|어디였|어디에있|어디에계|무얼하|뭘하|뭐하|뭐했|뭘했|무엇을하|무엇을했|무슨일을하|무슨일하|그때행적|당시행적/;
+ const lookup=/어디(?:에서|서|에)?(?:볼|찾|확인|보관)|(?:CCTV|서류|문서|자료|영상|기록).{0,4}어디/i;
+ if(relation.test(t))intent='relationship';
+ else if(observation.test(t))intent='witness';
+ else if(placement.test(t)&&!lookup.test(t))intent='where';
+ else if(proof)intent='proof';
+ else if(/^(?:안녕(?:하세요|하십니까)?|반갑습니다|감사합니다|고맙습니다|알겠어요|네)[.?!？]?$/.test(t))intent='social';
+ else if(/아까|방금|앞서|그말|그렇다면|그런데|말과다르|모순/.test(t))intent='followup';
+ return {intent,proof};
+}
+function asksOwnLocation(id,q){return analyzeQuestion(q).intent==='where'&&!Object.entries(cast).some(([other,p])=>other!==id&&q.includes(p.name));}
 function localAnswer(id,q,presented){
+ if(!presented&&asksOwnLocation(id,q))return ownWhereabouts[id];
  const h=S.history[id]||[],kind=questionKind(q),hasPair=has('seating')&&has('cues');
  if(id==='lee'){
   if(presented==='priorForm'||(kind==='form'&&has('priorForm')))return '전날 찍힌 것과 닮았다는 거지, 제가 오늘 받지 않았다는 말은 아니에요. 22시 24분에 직접 받았어요.';
@@ -94,19 +115,37 @@ function localAnswer(id,q,presented){
 }
 function nextPrompt(id){
  const pair=has('seating')&&has('cues');
- if(id==='choi'&&has('received')&&has('rescue')&&!has('priorForm'))return '접수 시각과 서명한 시각이 정말 같았나요?';
- if(id==='yoon'&&pair&&!has('alive'))return '대기실로 옮긴 뒤, 살아 있는 한재욱을 마지막으로 본 때는 언제였나요?';
+ if(id==='choi'&&has('received')&&has('rescue')&&!has('priorForm'))return '전날 확인서 스캔본이 있으면 보여 주세요.';
+ if(id==='yoon'&&pair&&!has('alive'))return '살아 있는 한재욱을 마지막으로 본 목격 기록을 보여 주세요.';
  if(id==='kang'&&has('oldReport')&&has('wing')&&!has('oldRoster'))return '15년 전 현장 원본 명단을 보여 줄 수 있나요?';
  if(id==='kang'&&has('front')&&has('cues')&&!has('wing'))return '무대 쪽 출입구의 편집 전 원본을 보여 주세요.';
  if(id==='seo'&&has('priorForm')&&!has('oldReport'))return '15년 전 제작사 제출 보고서를 볼 수 있나요?';
  return '';
 }
-function sourceLink(id){const item=evidence[id];return B('자료 확인 · '+item.title,()=>showRecord(id),'evidence-link')}
-function matchedLeads(id,q,presented){
- const kind=questionKind(q), lead=leadsFor(id,S.found);
- const map={seo:{past:['oldReport'],call:['rescue'],victim:['rescue'],time:['cues','rescue']},park:{time:['projection'],footage:['projection']},yoon:{time:['seating'],call:['alive'],victim:['alive']},choi:{form:['received','priorForm'],time:['received']},kang:{footage:['wing'],past:['oldRoster'],time:['wing']}};
- const shortlist=map[id]?.[kind]||[], reveals=lead.filter(k=>shortlist.includes(k));
- return reveals.length?reveals:presented?lead.slice(0,1):[];
+function sourceLink(id){const item=evidence[id];return B(item.title,()=>showRecord(id),'evidence-link')}
+function matchedLeads(id,q){
+ if(!analyzeQuestion(q).proof)return [];
+ const lead=leadsFor(id,S.found),compact=q.replace(/\s+/g,''),wanted=[];
+ if(/(?:전날|어제|사전).{0,8}(?:서명|스캔|확인서)|스캔본/.test(compact))wanted.push('priorForm');
+ if(/접수.{0,8}(?:기록|로그|확인서)|22[:시]24/.test(compact))wanted.push('received');
+ if(/(?:신고|감식|발견).{0,6}(?:기록|시간|자료)|22[:시]12/.test(compact))wanted.push('rescue');
+ if(/(?:목격|생존).{0,8}(?:기록|자료)|마지막으로본.{0,8}(?:기록|자료)|22[:시]08/.test(compact))wanted.push('alive');
+ if(/무대.{0,8}원본|편집전|무대.{0,10}영상/.test(compact))wanted.push('wing');
+ if(/15년.{0,8}(?:명단|원본)|현장.{0,4}명단/.test(compact))wanted.push('oldRoster');
+ if(/제작사.{0,8}보고서|사고.{0,5}보고서|15년.{0,8}보고서/.test(compact))wanted.push('oldReport');
+ if(/큐시트|동선.{0,6}일정/.test(compact))wanted.push('cues');
+ if(/영사.{0,8}점검|화면.{0,5}테스트기록/.test(compact))wanted.push('projection');
+ if(/객석.{0,6}근무표|안내.{0,6}근무표/.test(compact))wanted.push('seating');
+ if(wanted.length)return [...new Set(wanted)].filter(k=>lead.includes(k)).slice(0,2);
+ const generic=/알리바이|증거|물증|뒷받침|증명|입증|근거|확인할방법/.test(compact);
+ if(generic)return lead.slice(0,1);
+ const map={seo:{past:['oldReport'],call:['rescue'],victim:['rescue'],time:['cues']},park:{time:['projection'],footage:['projection']},yoon:{time:['seating'],call:['alive'],victim:['alive']},choi:{form:['received','priorForm'],time:['received']},kang:{footage:['wing'],past:['oldRoster'],time:['wing']}};
+ const route=map[id]?.[questionKind(q)]||[];return route.filter(k=>lead.includes(k)).slice(0,1);
+}
+function evidenceTray(ids){
+ const tray=E('section',undefined,'evidence-tray');tray.setAttribute('aria-label','증거 확인하기');
+ const row=E('div',undefined,'actions');for(const id of ids)row.append(sourceLink(id));
+ tray.append(E('strong','증거 확인하기'),row);return tray;
 }
 function bubble(who,text,opts=[]){const b=E('div',undefined,who==='나'?'bubble you':'bubble');b.append(E('strong',who),E('p',text),...opts);return b}
 const openingReactions={"lee":"한재욱 씨가 정말 돌아가신 건가요? …알겠습니다. 말씀하세요.","seo":"이런 자리에서 무슨 말부터 해야 할지 모르겠군요. 질문하시죠.","park":"이렇게 조용해지니까 이제야 실감이 나네요.","yoon":"제가 여기 앉으면 될까요? 아직 손이 떨려요.","choi":"제가 확실히 아는 것만 말씀드려도 되죠?","kang":"이런 자리는 익숙하지 않습니다. 편하게 물어보세요."};
@@ -119,11 +158,12 @@ function logRender(){
   const quote=B('수사 노트에 기록',ev=>{
    const a=(S.quotes[active]||=[]);if(!a.includes(turn.answer)){a.push(turn.answer);save()} ev.currentTarget.textContent='기록됨';
   });
-  x.append(bubble('나',line),bubble(actor.name,turn.answer,[...turn.links.filter(id=>evidence[id]).map(sourceLink),quote]));
+  x.append(bubble('나',line),bubble(actor.name,turn.answer,[quote]));
+  if(analyzeQuestion(turn.q).proof){const visible=turn.links.filter(id=>Object.hasOwn(evidence,id));if(visible.length)x.append(evidenceTray(visible));}
  }
  x.scrollTop=x.scrollHeight;
 }
-function prepQuestions(){if(!active)return;const pq=nextPrompt(active);const list=[askTopicText(active)]; if(!list.includes(pq)&&pq)list.unshift(pq);if(leadsFor(active,S.found).includes('rescue'))list.push('22시 12분에 받은 신고 기록을 보여 주세요.');$('topics').replaceChildren(...list.map(q=>B(q,()=>ask(q))));$('present').hidden=!S.found.length;}
+function prepQuestions(){if(!active)return;const pq=nextPrompt(active);const list=[askTopicText(active)]; if(!list.includes(pq)&&pq)list.unshift(pq);if(leadsFor(active,S.found).length)list.push('진술을 확인할 증거가 있나요?');if(leadsFor(active,S.found).includes('rescue'))list.push('22시 12분에 받은 신고 기록을 보여 주세요.');$('topics').replaceChildren(...list.map(q=>B(q,()=>ask(q))));$('present').hidden=!S.found.length;}
 async function ask(raw,presented){
  const q=raw.trim().slice(0,180),id=active;if(!q||!id||loading||S.ending)return;
  const epoch=generation;
@@ -136,12 +176,15 @@ async function ask(raw,presented){
    if(navigator.onLine!==false){
     const body={suspect:id,question:q,seen:S.found.slice(),history:h.slice(-4).map(({q,answer})=>({q,answer}))};if(presented)body.presented=presented;
     const r=await fetch(preview,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(4800)});
-    if(r.ok){const data=await r.json();if(typeof data.reply==='string'&&data.reply.trim().length>4)answer=data.reply.trim().slice(0,900)}
+    if(r.ok){
+     const data=await r.json(),reply=typeof data.reply==='string'?data.reply.trim().slice(0,330):'';
+     const offTopic=asksOwnLocation(id,q)&&!presented&&Object.entries(cast).some(([other,p])=>other!==id&&reply.replace(/\s+/g,'').includes(p.name));
+     if(reply.length>4&&!offTopic)answer=reply;
+    }
    }
  }catch{}
  if(epoch!==generation)return;
- const narration=answer!==fallback&&links.length?answer+'\n\n'+fallback:answer;
- h.push({q,answer:narration,links,presented:presented||''});if(h.length>36)h.shift();save();
+ h.push({q,answer,links,presented:presented||''});if(h.length>36)h.shift();save();
  loading=false;toggleComposer(true);if(id===active){logRender();prepQuestions();showInterviewReaction(id,links.length||presented?'records':'idle')}
 }
 function toggleComposer(enabled){$('ask').querySelector('button').disabled=!enabled;$('interview-state').textContent=enabled?'':'진술 확인 중…'}
@@ -284,8 +327,7 @@ function verdict(){
 }
 function scene(kind,id,title,body){
  const view=E('figure',undefined,'case-scene '+kind), cap=E('figcaption');
- if(id){ const image=E('img');image.src=interviewArt(id);image.alt=cast[id].name;view.append(image); }
- if(kind==='escape')view.append(E('div',undefined,'escape-shadow'));
+ if(id||kind==='escape'){const image=E('img');image.src=kind==='escape'?'../no1/ending/passage.webp':kind==='jail'?'verdict-cell.webp':kind==='arrested'?'../no1/ending/arrest.webp':interviewArt(id);image.alt=kind==='escape'?'극장 뒷문':cast[id].name;view.append(image);}
  cap.append(E('h3',title),E('p',body));view.append(cap);return view;
 }
 const feedbackClues={
@@ -387,8 +429,8 @@ function showCut(){
  const meta=[
   ['detective','최종 지목','범인은 바로 '+suspect.name+'!','탐정이 응접실에 모인 사람들 앞에서 용의자를 지목한다.','../no1/detective-verdict.webp','용의자를 지목하는 탐정',2800],
   ['report','탐정의 수사 보고',suspect.name,'탐정은 자신이 찾은 단서를 설명한다.',interviewArt(chosen),suspect.name+'의 얼굴',6500],
-  ['arrest','체포','지목한 용의자가 체포됐다.','극장 안의 소란이 멎는다.',interviewArt(chosen),suspect.name+'의 얼굴',3000],
-  caught?['jail','사건 해결','죽은 뒤의 서명','그날 밤의 거짓말은 끝났다.',interviewArt(chosen),'철장 안의 범인',4400]:['escape','오체포','그날 밤, 진범은 떠났다.','다른 사람이 체포되는 동안, 진범은 웃으며 극장 밖으로 걸어 나갔다.','','',4600]
+  ['arrest','체포','지목한 용의자가 체포됐다.','극장 안의 소란이 멎는다.','../no1/ending/arrest.webp','극장 복도를 지나가는 호송 장면',3000],
+  caught?['jail','사건 해결','죽은 뒤의 서명','그날 밤의 거짓말은 끝났다.','verdict-cell.webp','철장 안에서 눈물을 흘리는 범인',4400]:['escape','오체포','그날 밤, 진범은 떠났다.','다른 사람이 체포되는 동안, 진범은 웃으며 극장 밖으로 걸어 나갔다.','','',4600]
  ][cut];
  const [shot,kicker,title,line,src,alt,time]=meta;
  scene.dataset.shot='';void scene.offsetWidth;scene.dataset.shot=shot;

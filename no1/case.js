@@ -106,7 +106,7 @@ function interview(id){
  const p=people[id];
  $('stage').dataset.mode='interview';showShot(id,'idle',true);warmShots(id);
  $('role').textContent=p.name+' · '+p.job;$('scene-location').textContent='개별 심문';
- const prompts=['정전 때 어디에 있었나요?','윤태오와 어떤 사이였나요?','CCTV 확인해도 되나요?','마이크에 뭐가 녹음됐나요?','감정서를 봤나요?'];
+ const prompts=['정전 때 어디에 있었나요?','윤태오와 어떤 사이였나요?','CCTV 확인해도 되나요?','무선 마이크 녹취록을 볼 수 있나요?','확인할 수 있는 서류를 보여 주세요.'];
  $('quick').replaceChildren(...prompts.slice(0,3).map(q=>btn(q,()=>ask(q))),btn(['ji','jeong','bak','oh'].includes(id)?prompts[4]:prompts[3],()=>ask(['ji','jeong','bak','oh'].includes(id)?prompts[4]:prompts[3])));
  if(id==='han'){const q='윤태오의 무선 마이크 녹취록과 로비 안내 재생 기록을 보여주세요.';$('quick').append(btn('녹취록과 재생 기록 요청',()=>ask(q)));}
  setAIMessage('');$('question').value='';drawChat();$('interview-heading').focus({preventScroll:true});
@@ -166,6 +166,25 @@ function shotFor(id,q,leads){
 function presentReaction(id,q,leads){
  const [kind]=shotFor(id,q,leads);void showShot(id,kind);
 }
+function analyzeQuestion(q){
+ const t=String(q).normalize('NFKC').replace(/\s+/g,'');
+ const doc=/(?:CCTV|감시카메라|녹취|녹음|무선마이크|스캔본|원본|큐시트|일지|사본|녹화|영상|대조표|기록|자료|로그|보고서|명단|감정서|근무표|점검표|확인서)/i;
+ const directProof=/(?:알리바이|물증|입증|증명|확인할방법|뒷받침|근거|증거)(?:가|는|라도|도|를|로)?(?:혹시|따로|확실히)?(?:있|없|어디|뭐|무엇|보여|제시|제출|내|말해|얘기해|줘|주|확인|가능)|(?:증거|알리바이|물증|근거)[?？.!]?$/i;
+ const proof=directProof.test(t)||(doc.test(t)&&/(?:보여|볼수|볼게|들려|들을수|제시|제출|꺼내|열어|건네|내놓|주세요|어디서|어디에|확인해도|확인할수|남아있|남았|있나요|있습니까|있어요|없나요)/i.test(t));
+ let intent='general';
+ const relation=/어떤사이|무슨사이|어떤관계|무슨관계|관계가뭐|어떻게알|친했|아는사이/;
+ const observation=/누가(?:있|왔|갔|들어|나갔|방송)|무엇을봤|뭘봤|봤나요|보셨나요|목격|목소리|들었나요|들으셨나요|무슨소리/;
+ const placement=/어디에서|어디서|어디계|어디있|어디였|어디에있|어디에계|무얼하|뭘하|뭐하|뭐했|뭘했|무엇을하|무엇을했|무슨일을하|무슨일하|그때행적|당시행적/;
+ const lookup=/어디(?:에서|서|에)?(?:볼|찾|확인|보관)|(?:CCTV|서류|문서|자료|영상|기록).{0,4}어디/i;
+ if(relation.test(t))intent='relationship';
+ else if(observation.test(t))intent='witness';
+ else if(placement.test(t)&&!lookup.test(t))intent='where';
+ else if(proof)intent='proof';
+ else if(/^(?:안녕(?:하세요|하십니까)?|반갑습니다|감사합니다|고맙습니다|알겠어요|네)[.?!？]?$/.test(t))intent='social';
+ else if(/아까|방금|앞서|그말|그렇다면|그런데|말과다르|모순/.test(t))intent='followup';
+ return {intent,proof};
+}
+const ownWhereabouts={min:'정전 중에는 로비에서 폐장 안내 업무를 보고 있었어요.',han:'조정실에 있었습니다. 정전이 나서 무전으로 상황을 보고했어요.',ji:'비상계단에 있었어요. 카메라 배터리를 갈고 있었습니다.',bak:'정문에서 근무하고 있었습니다. 정전 중엔 출입구를 지켰어요.',oh:'테라스에서 보험 담당자와 통화 중이었습니다.',jeong:'보관실에 있었습니다. 작품 목록과 사본을 찾고 있었어요.'};
 const AI_ENDPOINT='https://iqxpwzrzzjessxbnkabd.supabase.co/functions/v1/no01-live-dialogue';
 const NPC_LEADS={bak:['gate','camera'],han:['mic','schedule','camera'],ji:['docs','camera'],oh:['camera'],jeong:['audit','camera'],min:['camera']};
 // Required case records have a stable, explicit route; testimony may be generated.
@@ -177,13 +196,24 @@ function explicitAudioRecords(id,q){
  return results;
 }
 function resolveDialogueLeads(id,q,proposed){
- return [...new Set([...explicitAudioRecords(id,q),...proposed.filter(x=>NPC_LEADS[id].includes(x))])].slice(0,2);
+ if(!analyzeQuestion(q).proof)return [];
+ const owned=NPC_LEADS[id],specific=[];
+ if(/CCTV|감시\s*카메라/i.test(q))specific.push('camera');
+ specific.push(...explicitAudioRecords(id,q));
+ if(/경비.{0,6}일지|근무.{0,6}일지/.test(q))specific.push('gate');
+ if(/감정서|감정.{0,4}사본/.test(q))specific.push('docs');
+ if(/수정.{0,6}이력|등록.{0,6}이력/.test(q))specific.push('audit');
+ if(/녹취|무선\s*마이크/.test(q))specific.push('mic');
+ if(/(?:방송|안내|예약|재생).{0,10}(?:기록|내역)/.test(q))specific.push('schedule');
+ if(specific.length)return [...new Set(specific.filter(k=>owned.includes(k)))].slice(0,2);
+ const have=proposed.filter(k=>owned.includes(k)&&k!=='camera');
+ return have.length?[...new Set(have)].slice(0,2):owned.filter(k=>k!=='camera'&&!st.seen.includes(k)).slice(0,1);
 }
 let aiBusy=false;
 function setAIMessage(text){const p=$('ai-status');p.hidden=!text;p.textContent=text;}
 async function ask(q){
  q=q.trim().slice(0,180);if(!q||!selected||aiBusy)return;
- const id=selected,snapshot=st;let [answer,leads]=respond(id,q,snapshot.seen),visual='';
+ const id=selected,snapshot=st,scope=analyzeQuestion(q),ownLocation=scope.intent==='where'&&!scope.proof&&!Object.values(people).some(p=>p.name!==people[id].name&&q.includes(p.name));let [answer,leads]=ownLocation?[ownWhereabouts[id],[]]:respond(id,q,snapshot.seen),visual='';
  {
   aiBusy=true;$('ask').querySelector('button[type=submit],button').disabled=true;setAIMessage(people[id].name+'이(가) 답을 생각 중…');
   try{
@@ -193,8 +223,10 @@ async function ask(q){
    const data=await r.json();
    if(typeof data.reply!=='string'||!data.reply.trim()||data.reply.length>330||!Object.hasOwn(shotNames,data.visual)||!Array.isArray(data.leads))throw Error('shape');
    if(snapshot===st){
-    answer=data.reply.trim();visual=data.visual;leads=resolveDialogueLeads(id,q,data.leads);if(explicitAudioRecords(id,q).length)visual='records';
-    if(selected===id)setAIMessage('AI 대화 · '+people[id].name);
+    const reply=data.reply.trim(),extraClue=ownLocation&&!/안내|방송|녹취|CCTV|이력/i.test(q)&&/방송|안내\s*(?:음성|멘트)|녹취|예약\s*재생|CCTV|수정\s*이력/i.test(reply);
+    if(!extraClue)answer=reply;
+    visual=data.visual;leads=resolveDialogueLeads(id,q,data.leads);if(!scope.proof&&visual==='records')visual='statement';if(leads.length&&leads.some(k=>k!=='camera'))visual='records';
+    if(selected===id)setAIMessage((extraClue?'확인된 진술 · ':'AI 대화 · ')+people[id].name);
    }
   }catch(e){if(snapshot===st&&selected===id)setAIMessage(e.message==='429'?'이 챕터의 AI 한도를 다 써 기본 심문으로 답했어요.':'AI 답변을 받지 못해 기본 심문으로 답했어요.');}
   finally{aiBusy=false;$('ask').querySelector('button[type=submit],button').disabled=false;}
@@ -204,18 +236,28 @@ async function ask(q){
  if(leads.includes('camera'))st.cam=true;st.chat[id].push({q,answer,leads});st.chat[id]=st.chat[id].slice(-35);save();
  if(selected===id){drawChat();if(visual)void showShot(id,visual);else presentReaction(id,q,leads);}
 }
-function bubble(id,answer,leads=[]){
+function bubble(id,answer){
  const n=el('div','',id==='you'?'bubble you':'bubble');n.append(el('strong',id==='you'?'나':people[id].name),el('p',answer));
  if(id!=='you'){
  const row=el('div','','actions');row.append(btn(st.notes[id].quotes.includes(answer)?'노트 보기':'노트에 담기',()=>{if(!st.notes[id].quotes.includes(answer)){st.notes[id].quotes.push(answer);save()}showNotes(id);drawChat(false)}));
- for(const key of leads)row.append(btn(key==='camera'?'CCTV 열기':(st.seen.includes(key)?'다시 보기 · ':'조사 · ')+records[key].title,key==='camera'?showCamera:()=>showRecord(key)));
  n.append(row)}
  return n;
+}
+function evidenceTray(leads){
+ const tray=el('section','','evidence-tray');tray.setAttribute('aria-label','증거 확인하기');
+ tray.append(el('strong','증거 확인하기'));
+ const row=el('div','','actions');
+ for(const key of leads)row.append(btn(key==='camera'?'CCTV 확인':records[key].title,key==='camera'?showCamera:()=>showRecord(key)));
+ tray.append(row);return tray;
 }
 const openingReactions={"min":"아직 상황이 믿기지 않네요. 무슨 일로 부르셨어요?","han":"윤 선생님이 정말 돌아가신 겁니까? 아직 실감이 안 납니다.","ji":"잠깐만요. 숨 좀 고를게요. 아직도 믿기지가 않아요.","bak":"다들 많이 놀랐습니다. 물어보실 게 있으면 말씀하시죠.","oh":"이게 정말 단순한 사고가 아니라는 말씀이세요?","jeong":"저, 여기 앉으면 되나요? 손이 좀 떨려서요."};
 function drawChat(follow=true){
  if(!selected)return;const log=$('log'),start=log.scrollTop,person=selected;
- log.replaceChildren(bubble(person,openingReactions[person]));for(const entry of st.chat[person])log.append(bubble('you',entry.q),bubble(person,entry.answer,entry.leads));
+ log.replaceChildren(bubble(person,openingReactions[person]));for(const entry of st.chat[person]){
+ log.append(bubble('you',entry.q),bubble(person,entry.answer));
+ const shown=analyzeQuestion(entry.q).proof?entry.leads.filter(id=>id==='camera'||Object.hasOwn(records,id)):[];
+ if(shown.length)log.append(evidenceTray(shown));
+ }
  if(follow){log.scrollTop=log.scrollHeight;requestAnimationFrame(()=>{if(selected===person)log.scrollTop=log.scrollHeight;});}else log.scrollTop=start;
 }
 function showNotes(id=selected||ids[0]){setNote(id);openDossier('notes');}
@@ -310,6 +352,7 @@ function drawReportReferences(){
 function syncReportDraft(){
  st.report={person:$('verdict-person').value,reason:$('verdict-reason').value};save();
 }
+function nextChapterLink(){const a=el('a','No.2 시작 →','next-case-link');a.href='../no2/';return a;}
 function drawEnding(focus=false){
  dismissArrest();clearReportGuidance();$('verdict').hidden=true;$('solved-lobby').hidden=false;
  const heading=el('h3','사건 해결 · 정전 90초');heading.tabIndex=-1;
@@ -322,7 +365,7 @@ function drawEnding(focus=false){
   const item=el('li');item.append(el('strong',title),el('p',body));recap.append(item);
  }
  $('result').replaceChildren(heading,el('p','범인은 민서연. 로비에서 직접 안내했다는 말은 알리바이가 될 수 없었다. 사건을 다시 맞춰 보니 그녀가 전시실에 있었다는 사실이 드러났다.'),recap,el('p',st.finalDocs?'감정서 사본은 두 사람이 왜 전시실에서 만나려 했는지도 설명한다. 윤태오가 발견한 계약서의 불일치를 그녀는 다음 날까지 숨기려 했다.':'그녀는 영상이 없는 90초라면 목격자도 없을 거라고 믿었다. 하지만 목소리는 남아 있었다.'));
- $('result').append(btn('지목 장면 다시 보기',()=>playVerdictFilm(st.failed||st.report.person||'min',st.done)));
+ $('result').append(btn('지목 장면 다시 보기',()=>playVerdictFilm(st.failed||st.report.person||'min',st.done)),nextChapterLink());
  showPostReport();
  if(focus&&dossier.open&&filePage==='report'){$('dossier-page').scrollTop=0;heading.focus({preventScroll:true});}
 }
@@ -335,7 +378,7 @@ function drawFailure(focus=false){
  const panel=el('section','','failed-ending'),heading=el('h3','죄가 없는 용의자를 체포하였습니다.');heading.tabIndex=-1;
  const again=btn('처음부터 다시 시작',resetCase);again.className='primary';
  panel.append(el('p','수사 실패 · 정전 90초','eyebrow'),heading,el('p',people[st.failed].name+'의 혐의는 입증되지 않았습니다. 진범은 아직 밝혀지지 않았습니다.'),el('p','다시 시작하면 이 사건의 심문·증거·노트가 초기화돼요. 프롤로그 기록은 그대로 남아요.','muted'),again);
- $('result').replaceChildren(panel);
+ $('result').replaceChildren(panel,btn('지목 장면 다시 보기',()=>playVerdictFilm(st.failed,false)),nextChapterLink());
  showPostReport();
  if(focus&&dossier.open&&filePage==='report'){$('dossier-page').scrollTop=0;heading.focus({preventScroll:true});}
 }
@@ -497,7 +540,7 @@ function showCut(){
  const meta=[
   ['detective','최종 지목','범인은 바로 '+suspect.name+'!','탐정이 응접실에 모인 사람들 앞에서 용의자를 지목한다.','detective-verdict.webp','용의자를 지목하는 탐정',2800],
   ['report','탐정의 수사 보고',suspect.name,'탐정은 자신이 찾은 단서를 설명한다.',shotHref(chosen,'idle'),suspect.name+'의 얼굴',6500],
-  ['arrest','체포','지목한 용의자가 체포됐다.','극장 안의 소란이 멎는다.',shotHref(chosen,'idle'),suspect.name+'의 얼굴',3000],
+  ['arrest','체포','지목한 용의자가 체포됐다.','극장 안의 소란이 멎는다.','ending/arrest.webp','극장 복도를 지나가는 호송 장면',3000],
   caught?['jail','사건 해결','정전 90초','철장 너머에서, 그녀는 끝내 눈물을 흘렸다.','verdict-cell.webp','철장 안에서 눈물을 흘리는 범인',4400]:['escape','오체포','그날 밤, 진범은 떠났다.','다른 사람이 체포되는 동안, 진범은 웃으며 극장 밖으로 걸어 나갔다.','','',4600]
  ][cut];
  const [shot,kicker,title,line,src,alt,time]=meta;
