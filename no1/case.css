@@ -234,3 +234,19 @@
 .profile-head .victim-role{margin:2px 0 0;font-size:.84rem}
 #dossier .profile-head h3{margin:3px 0 2px}
 #people .report-target{outline:2px solid #ffe0a4;outline-offset:-2px;background:linear-gradient(transparent 48%,#73442266)}
+
+#dossier-report .report-workspace{grid-template-columns:1fr;gap:2px}
+#dossier-report .report-reference{padding-top:0}
+#dossier-report #verdict-reason,#dossier-report .report-reference details{background:#f9f0dd;border-color:#ad8a61;color:#382619}
+#dossier-report #verdict-reason::placeholder{color:#80634a}
+#dossier-report .report-reference summary,#dossier-report #result>h3,#dossier-report .reconstruction strong{color:#67421f}
+#dossier-report .report-reference article{border-color:#d1b897}
+#dossier-report #report-feedback{color:#784117;font-weight:700}
+#dossier-report .primary{background:#875b30;color:#fff5dc;border-color:#6f461f;font-weight:800}
+#dossier-report .primary:hover{background:#6b4526;color:#fff5dc}
+#dossier-report #arrest-confirm,#dossier-report .failed-ending{background:#f1dec2;border-color:#aa7b55}
+#dossier-report .reconstruction{border-color:#a27c52}
+#dossier-report .reconstruction li::before{background:#865327}
+#dossier-report .failed-ending .eyebrow{color:#875025}
+#dossier-report #result .reconstruction p{color:#634937}
+@media(max-height:510px){.dossier-tabs{padding-top:13px;gap:3px;overflow-y:auto}.dossier-tabs button{flex-shrink:0}}

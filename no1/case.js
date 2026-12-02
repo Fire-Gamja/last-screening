@@ -61,7 +61,7 @@ function el(tag,value,cls){const node=document.createElement(tag);if(value)node.
 function btn(label,act){const b=el('button',label);b.type='button';b.addEventListener('click',act);return b}
 function open(id){const d=$(id);if(!d.open)d.showModal()}
 function showIntro(focus=true){
- clearInterval(fallbackTimer);$('intro').hidden=false;$('case-game').hidden=true;document.querySelector('.stamp').hidden=true;$('main-cctv').hidden=true;sceneIndex=-1;drawIntro(0);
+ clearInterval(fallbackTimer);$('intro').hidden=false;$('case-game').hidden=true;$('main-cctv').hidden=true;sceneIndex=-1;drawIntro(0);
  const v=$('intro-video');$('intro-art').hidden=true;v.hidden=false;try{v.currentTime=0;}catch{}
  if(v.error){fallbackIntro();return;}
  $('video-toggle').textContent='일시정지';
@@ -88,7 +88,7 @@ function fallbackIntro(){
 }
 function start(focus=true){
  clearInterval(fallbackTimer);fallbackTimer=0;$('video-toggle').onclick=null;$('intro-video').pause();
- st.started=true;st.introVersion=3;save();$('intro').hidden=true;$('case-game').hidden=false;document.querySelector('.stamp').hidden=false;$('main-cctv').hidden=false;lobby(focus);drawCount();
+ st.started=true;st.introVersion=3;save();$('intro').hidden=true;$('case-game').hidden=false;$('main-cctv').hidden=false;lobby(focus);drawCount();
 }
 function lobby(focus=true){
  const old=selected;selected='';
@@ -279,7 +279,7 @@ function drawEnding(focus=false){
   const item=el('li');item.append(el('strong',title),el('p',body));recap.append(item);
  }
  $('result').replaceChildren(heading,el('p','범인은 민서연. 로비에서 직접 안내했다는 말은 알리바이가 될 수 없었다. 증거를 제시하자 그녀는 전시실에 있었던 사실과 범행을 인정했다.'),recap,el('p',st.finalDocs?'감정서 사본은 두 사람이 왜 전시실에서 만나려 했는지도 설명한다. 윤태오가 발견한 계약서의 불일치를 그녀는 다음 날까지 숨기려 했다.':'그녀는 영상이 없는 90초라면 목격자도 없을 거라고 믿었다. 하지만 목소리는 남아 있었다.'));
- if(focus&&$('report').open){$('report').scrollTop=0;heading.focus({preventScroll:true});}
+ if(focus&&dossier.open&&filePage==='report'){$('dossier-page').scrollTop=0;heading.focus({preventScroll:true});}
 }
 
 let grading=null,armed=null;
@@ -309,9 +309,9 @@ function drawFailure(focus=false){
  const again=btn('처음부터 다시 시작',resetCase);again.className='primary';
  panel.append(el('p','수사 실패 · 정전 90초','eyebrow'),heading,el('p',people[st.failed].name+'의 혐의는 입증되지 않았습니다. 진범은 아직 밝혀지지 않았습니다.'),el('p','다시 시작하면 이 사건의 심문·증거·노트가 초기화돼요. 프롤로그 기록은 그대로 남아요.','muted'),again);
  $('result').replaceChildren(panel);
- if(focus&&$('report').open){$('report').scrollTop=0;heading.focus({preventScroll:true});}
+ if(focus&&dossier.open&&filePage==='report'){$('dossier-page').scrollTop=0;heading.focus({preventScroll:true});}
 }
-function showReport(){
+function renderReport(){
  if(st.done)drawEnding();
  else if(st.failed)drawFailure();
  else{
@@ -319,8 +319,8 @@ function showReport(){
   $('verdict-person').value=st.report.person;$('verdict-reason').value=st.report.reason;
   drawReportReferences();
  }
- open('report');
 }
+function showReport(){openDossier('report');}
 function reportDraft(){
  const person=$('verdict-person').value,reason=$('verdict-reason').value.trim();
  if(!ids.includes(person)||reason.length<8){$('report-feedback').textContent='용의자를 선택하고, 그렇게 판단한 이유를 한 문장 이상 적어 주세요.';return null;}
@@ -402,17 +402,17 @@ $('arrest-anyway').addEventListener('click',()=>requestArrest(true));
 $('cancel-arrest').addEventListener('click',()=>{dismissArrest();$('verdict-submit').focus();});
 $('confirm-arrest').addEventListener('click',()=>{void submitReport();});
 $('report-audio').addEventListener('click',()=>{
- $('report').close();lobby(false);
+ closeDossier(true);lobby(false);
  const target=$('people').querySelector('[data-id="han"]');
  if(target){target.classList.add('report-target');target.focus({preventScroll:true});}
 });
-$('report-cctv').addEventListener('click',()=>{$('report').close();activeCamera='lobby';showCamera();});
+$('report-cctv').addEventListener('click',()=>{closeDossier(true);activeCamera='lobby';showCamera();});
 for(const id of ['verdict-person','verdict-reason'])$(id).addEventListener('input',()=>{syncReportDraft();dismissArrest();clearReportGuidance();});
-$('report').addEventListener('close',()=>{if(!$('report').open){dismissArrest();if(grading){grading.abort();clearReportGuidance();}}});
+function leaveReport(){dismissArrest();if(grading){grading.abort();clearReportGuidance();}}
 function resetCase(){
  grading?.abort();dismissArrest();clearReportGuidance();
  st=empty();selected='';noteWho='';activeRecord='';save();
- for(const id of ['dossier','report'])if($(id).open)$(id).close();
+ if(dossier.open)closeDossier(true);
  $('verdict').reset();$('verdict').hidden=false;$('result').replaceChildren();$('cam-time').value='0';activeCamera='gallery';showIntro();
 }
 $('reset').addEventListener('click',()=>{if(confirm('이 사건의 심문 기록과 노트를 지울까요? 프롤로그 진행은 남습니다.'))resetCase();});
@@ -420,11 +420,13 @@ const dossier=$('dossier'),dossierTabs=[...dossier.querySelectorAll('[data-file-
 let filePage='victim',dossierTimer=0;
 function chooseFile(key,focus=false){
  const tab=dossierTabs.find(b=>b.dataset.fileTab===key);if(!tab)return;
+ if(filePage==='report'&&key!=='report')leaveReport();
  if(key==='suspects'&&filePage!=='suspects')clearProfile();
  filePage=key;
  for(const b of dossierTabs){const active=b===tab;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;$(b.getAttribute('aria-controls')).hidden=!active;}
  if(key==='notes'&&!noteWho)setNote(selected||ids[0]);
  if(key==='evidence')renderDossierEvidence();
+ if(key==='report')renderReport();
  $('dossier-page').scrollTop=0;
  if(focus)tab.focus();
 }
@@ -486,7 +488,7 @@ $('dossier-open').addEventListener('click',()=>openDossier());
 $('dossier-close').addEventListener('click',()=>closeDossier());
 dossier.addEventListener('cancel',e=>{e.preventDefault();closeDossier();});
 dossier.addEventListener('click',e=>{if(e.target===dossier)closeDossier();});
-dossier.addEventListener('close',()=>{if(dossier.open)return;dossier.classList.remove('closing');$('dossier-open').setAttribute('aria-expanded','false');});
+dossier.addEventListener('close',()=>{if(dossier.open)return;dossier.classList.remove('closing');if(filePage==='report')leaveReport();$('dossier-open').setAttribute('aria-expanded','false');});
 $('main-cctv').addEventListener('click',showCamera);
 const handlers={notes:()=>showNotes(),cameras:showCamera,evidence:showEvidence,report:showReport,brief:()=>openDossier('brief')};
 for(const n of document.querySelectorAll('[data-dialog]'))n.addEventListener('click',()=>handlers[n.dataset.dialog]());
